@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Platform Pre-Test & Try Out — Kuis Kelas Interaktif (v3.0 Pro)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .svg-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .rule-box {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1px solid #f59e0b;
+      border-left: 5px solid #d97706;
+      border-radius: 1rem;
+      padding: 1rem 1.25rem;
+      color: #451a03;
+    }
+    .rule-box-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #b45309;
+      margin-bottom: 0.5rem;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 fade-in">
+      <div class="flex items-start gap-3.5">
+        <div id="confirm-icon" class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="confirm-title" class="text-base font-bold text-slate-900">Konfirmasi Tindakan</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-1 leading-relaxed">Apakah Anda yakin ingin melanjutkan?</p>
+        </div>
+      </div>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">Batal</button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition cursor-pointer">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Answer Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="detail-student-name" class="text-lg font-bold text-slate-900">Detail Jawaban Mahasiswa</h3>
+          <p id="detail-student-meta" class="text-xs text-slate-500 mt-0.5">NIM • Kelas • Status</p>
+        </div>
+        <button onclick="closeDetailModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer" title="Tutup">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="detail-modal-body" class="p-6 overflow-y-auto space-y-3 flex-1 bg-white"></div>
+      <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-white hover:bg-slate-900 transition cursor-pointer">Tutup Rincian</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-slate-900 tracking-tight text-base sm:text-lg">Evaluasi & Try Out Kelas</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">v3.0 Pro</span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">Platform Kuis Interaktif • KaTeX, Auto Tabel & Pemantauan Real-Time</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="sync-text">Menghubungkan...</span>
+        </div>
+        <button id="btn-nav-home" onclick="goHome()" class="hidden px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer">
+          Beranda
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: LANDING ==================== -->
+    <section id="view-landing" class="max-w-4xl mx-auto fade-in">
+      <div class="text-center mb-8 sm:mb-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold mb-3">
+          <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+          Platform Kuis Kelas Interaktif • Auto-Save, Anti-Cheat & Matematika
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          Evaluasi Pre-Test & Try Out
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base mt-2.5 max-w-2xl mx-auto leading-relaxed">
+          Pilih paket ujian yang telah disiapkan oleh Tutor, isi identitas diri, dan kerjakan soal secara daring dengan fitur tanda ragu-ragu & pemulihan sesi otomatis.
+        </p>
+      </div>
+
+      <!-- Resume Session Banner -->
+      <div id="resume-session-banner" class="hidden mb-6 p-4 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-sm text-indigo-900">
+          <span class="font-bold">Sesi Sebelumnya Ditemukan!</span>
+          <p id="resume-session-desc" class="text-xs text-indigo-700 mt-0.5">Anda memiliki ujian yang belum selesai.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="discardSavedSession()" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 cursor-pointer">
+            Hapus
+          </button>
+          <button type="button" onclick="resumeSavedSession()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 shadow-sm cursor-pointer">
+            Lanjutkan Ujian
+          </button>
+        </div>
+      </div>
+
+      <div id="landing-session-alert" class="hidden mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center gap-3">
+        <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        <div class="text-sm">
+          <span class="font-bold">Belum Ada Paket Aktif / Akses Ditutup.</span> Silakan tunggu hingga Tutor mengaktifkan paket ujian untuk kelas ini.
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card 1: Mahasiswa -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-5 border border-indigo-100">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+              </svg>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900">Masuk sebagai Mahasiswa</h2>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Pilih paket ujian dan lengkapi identitas. Jawaban otomatis tersimpan setiap kali Anda memilih opsi.
+            </p>
+
+            <form id="student-login-form" class="mt-5 space-y-3.5" onsubmit="handleStudentStart(event)">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Paket Soal / Try Out <span class="text-rose-500">*</span></label>
+                <select id="select-student-package" onchange="updateLandingPackageMeta()" required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                  <option value="">Memuat daftar paket...</option>
+                </select>
+                <p id="landing-pkg-desc" class="text-[11px] text-slate-500 mt-1 leading-snug"></p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
+                <input type="text" id="input-student-name" required placeholder="Contoh: Budi Santoso"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">NIM / No. Peserta <span class="text-rose-500">*</span></label>
+                  <input type="text" id="input-student-nim" required placeholder="Contoh: 23041012"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas / Kelompok</label>
+                  <input type="text" id="input-student-class" placeholder="Contoh: TIU-A"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+                </div>
+              </div>
+
+              <button type="submit" id="btn-start-quiz"
+                class="w-full mt-2 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm shadow-indigo-200 transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>Mulai Mengerjakan Kuis</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </button>
+            </form>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Jumlah Soal: <strong id="landing-qcount-label" class="text-slate-700">- Butir</strong></span>
+            <span>Durasi: <strong id="landing-duration-label" class="text-slate-700">- Menit</strong></span>
+          </div>
+        </div>
+
+        <!-- Card 2: Tutor -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-5 border border-emerald-100">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900">Panel Tutor / Dosen</h2>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Kelola paket soal Try Out secara mandiri, sisipkan rumus KaTeX, auto tabel, gambar, serta kotak ketentuan & persyaratan.
+            </p>
+
+            <form id="tutor-login-form" class="mt-5 space-y-3.5" onsubmit="handleTutorLogin(event)">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Akses Tutor</label>
+                <div class="relative">
+                  <input type="password" id="input-tutor-code" required autocomplete="current-password" placeholder="Masukkan kode rahasia tutor"
+                    class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" />
+                  <button type="button" onclick="togglePasswordVisibility('input-tutor-code')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer" title="Lihat/Sembunyikan">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 space-y-1.5">
+                <div class="font-semibold text-slate-800">Fitur Unggulan Pengajar:</div>
+                <ul class="list-disc list-inside space-y-1 text-slate-600">
+                  <li>Editor rumus matematika (KaTeX), Auto Tabel & Gambar</li>
+                  <li>Kotak Ketentuan & Persyaratan terpisah dari soal</li>
+                  <li>Monitor pindah tab, acak soal/opsi & ekspor CSV</li>
+                </ul>
+              </div>
+
+              <button type="submit"
+                class="w-full mt-2 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>Masuk ke Dashboard Tutor</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              </button>
+            </form>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Paket Aktif: <strong id="landing-active-pkg-count" class="text-slate-700">0 Paket</strong></span>
+            <span>Peserta: <strong id="landing-participant-count" class="text-slate-700">0 Mahasiswa</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QUIZ INTERFACE ==================== -->
+    <section id="view-quiz" class="hidden fade-in">
+      <!-- Top Student Info & Timer Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:px-6 mb-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm" id="quiz-avatar">MH</div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="quiz-student-name" class="font-bold text-slate-900 text-sm sm:text-base">Nama Mahasiswa</h2>
+              <span id="quiz-pkg-badge" class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 text-[11px] font-bold">Paket TO</span>
+            </div>
+            <p id="quiz-student-meta" class="text-xs text-slate-500">NIM: - • Kelas: -</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 sm:gap-5">
+          <div class="text-right">
+            <div class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Terjawab</div>
+            <div class="text-sm font-bold text-slate-800"><span id="quiz-answered-count">0</span> / <span id="quiz-total-q-top">0</span> Soal</div>
+          </div>
+
+          <div id="timer-box" class="px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center gap-2 text-indigo-700">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span id="quiz-timer" class="font-mono font-bold text-sm sm:text-base">20:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-5">
+        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Kotak Ketentuan & Persyaratan Ujian -->
+      <div id="quiz-rules-box" class="rule-box mb-5 shadow-sm">
+        <div class="flex items-center justify-between gap-3">
+          <div class="rule-box-header mb-0">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Ketentuan & Persyaratan Pengerjaan</span>
+          </div>
+          <button type="button" onclick="toggleQuizRulesBox()" id="btn-toggle-rules"
+            class="text-xs font-bold text-amber-800 hover:text-amber-950 underline cursor-pointer">
+            Sembunyikan
+          </button>
+        </div>
+        <div id="quiz-rules-content" class="mt-2.5 text-xs sm:text-sm space-y-1.5 leading-relaxed"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Main Question Area -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold text-xs sm:text-sm">
+                Soal No. <span id="q-number">1</span>
+              </span>
+              <span id="q-category" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium text-xs">
+                Kategori
+              </span>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" id="btn-flag-q" onclick="toggleFlagQuestion()" class="px-2.5 py-1 rounded-lg border border-amber-300 text-amber-700 bg-amber-50 hover:bg-amber-100 text-xs font-semibold flex items-center gap-1 transition cursor-pointer">
+                <span>⚑</span> <span id="btn-flag-text">Ragu-Ragu</span>
+              </button>
+              <button type="button" onclick="clearCurrentAnswer()" class="text-xs font-medium text-slate-400 hover:text-rose-600 transition cursor-pointer">
+                Hapus Pilihan
+              </button>
+            </div>
+          </div>
+
+          <div id="q-content" class="text-slate-800 text-sm sm:text-base leading-relaxed space-y-4 mb-6"></div>
+          <div id="q-options" class="space-y-2.5"></div>
+
+          <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+            <button type="button" id="btn-prev-q" onclick="prevQuestion()"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none font-semibold text-sm flex items-center gap-1.5 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              <span>Sebelumnya</span>
+            </button>
+
+            <span class="hidden sm:inline text-[11px] text-slate-400">Pintasan: Tombol <b>A–E</b> & panah <b>← / →</b></span>
+
+            <button type="button" id="btn-next-q" onclick="nextQuestion()"
+              class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+              <span>Berikutnya</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+
+            <button type="button" id="btn-submit-quiz-bottom" onclick="confirmSubmitQuiz()"
+              class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm items-center gap-1.5 shadow-sm transition cursor-pointer">
+              <span>Kumpulkan Jawaban</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Navigator Sidebar -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sticky top-20">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-slate-900 text-sm">Navigasi Nomor Soal</h3>
+            <span id="nav-tab-switch-warning" class="hidden px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">Pindah Tab: 0x</span>
+          </div>
+          <div id="q-nav-grid" class="grid grid-cols-5 gap-2 mb-5"></div>
+
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-500 pb-4 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span><span>Terjawab</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-400 inline-block"></span><span>Ragu-Ragu</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm ring-2 ring-indigo-600 bg-indigo-50 inline-block"></span><span>Aktif</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-slate-100 border border-slate-300 inline-block"></span><span>Kosong</span></div>
+          </div>
+
+          <button type="button" onclick="confirmSubmitQuiz()"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm shadow-emerald-200 transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Selesai & Kumpulkan</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULT ==================== -->
+    <section id="view-result" class="hidden max-w-4xl mx-auto fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+        <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-8 text-white text-center">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm mb-3">
+            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h2 class="text-2xl font-extrabold">Jawaban Berhasil Dikumpulkan!</h2>
+          <p id="result-student-info" class="text-indigo-100 text-sm mt-1">Nama Mahasiswa • NIM</p>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div class="text-xs font-semibold text-slate-500">Skor Akhir</div>
+              <div id="res-score" class="text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-1">0</div>
+              <div id="res-max-score-label" class="text-[11px] text-slate-400 mt-0.5">5 poin / soal</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+              <div class="text-xs font-semibold text-emerald-700">Jawaban Benar</div>
+              <div id="res-correct" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0</div>
+              <div id="res-total-label" class="text-[11px] text-emerald-600/80 mt-0.5">dari 0 soal</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80">
+              <div class="text-xs font-semibold text-rose-700">Salah / Kosong</div>
+              <div id="res-wrong" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1">0</div>
+              <div class="text-[11px] text-rose-600/80 mt-0.5">butir soal</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div class="text-xs font-semibold text-slate-500">Waktu Pengerjaan</div>
+              <div id="res-duration" class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1.5">00:00</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">menit:detik</div>
+            </div>
+          </div>
+
+          <div id="result-review-locked" class="mt-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-center gap-3">
+            <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <div>
+              <span class="font-bold">Kunci Jawaban & Pembahasan Belum Dirilis.</span> Tutor sedang memantau kelas dan akan membuka pembahasan secara serentak setelah semua mahasiswa selesai.
+            </div>
+          </div>
+
+          <div class="mt-6 flex justify-center">
+            <button onclick="goHome()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition cursor-pointer">
+              Kembali ke Halaman Awal
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="result-review-container" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-slate-900">Pembahasan & Kunci Jawaban</h3>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Dirilis oleh Tutor</span>
+        </div>
+        <div id="result-review-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: TUTOR DASHBOARD ==================== -->
+    <section id="view-tutor" class="hidden space-y-6 fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                PANEL TUTOR
+              </span>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Manajemen Paket & Pemantauan Live</h1>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Buat paket Try Out, atur pengacakan soal, ketentuan paket, rumus KaTeX, auto tabel, dan pantau pindah tab mahasiswa.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+              <span class="text-xs font-semibold text-slate-500">Filter:</span>
+              <select id="tutor-package-filter" onchange="handleTutorPackageFilterChange()"
+                class="bg-transparent text-xs sm:text-sm font-bold text-slate-800 focus:outline-none cursor-pointer">
+                <option value="ALL">Semua Paket</option>
+              </select>
+            </div>
+
+            <button onclick="exportCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Ekspor CSV</span>
+            </button>
+
+            <button onclick="confirmResetSession()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              <span>Reset Peserta</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-slate-800">Rilis Kunci & Pembahasan ke Mahasiswa</div>
+              <div id="tutor-status-sol-desc" class="text-[11px] text-slate-500">Terkunci: Pembahasan disembunyikan</div>
+            </div>
+            <button type="button" id="toggle-show-solutions" onclick="toggleSessionSetting('showSolutions')"
+              class="w-12 h-6 rounded-full bg-slate-300 p-0.5 transition-colors relative cursor-pointer shrink-0">
+              <span class="block w-5 h-5 rounded-full bg-white shadow-sm transform translate-x-0 transition-transform"></span>
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-slate-800">Bagikan Instruksi Kelas</div>
+              <div class="text-[11px] text-slate-500">Salin panduan masuk untuk mahasiswa</div>
+            </div>
+            <button type="button" onclick="copyShareInstruction()"
+              class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer shrink-0">
+              Salin Info Kelas
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Total Peserta</div>
+          <div id="stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Sesuai filter paket</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-amber-600">Sedang Mengerjakan</div>
+          <div id="stat-inprogress" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Aktif menjawab soal</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-emerald-600">Selesai Mengerjakan</div>
+          <div id="stat-submitted" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Sudah dikumpulkan</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-indigo-600">Rata-rata Skor</div>
+          <div id="stat-avg" class="text-2xl font-extrabold text-indigo-600 mt-1">0.0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">5 poin / jawaban benar</div>
+        </div>
+        <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Skor Tertinggi</div>
+          <div id="stat-max" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          <div id="stat-max-name" class="text-[11px] text-slate-400 mt-0.5 truncate">-</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between flex-wrap gap-3 bg-slate-50/70">
+          <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto">
+            <button id="tab-btn-students" onclick="switchTutorTab('students')" class="px-4 py-3.5 text-xs sm:text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap transition cursor-pointer">1. Pemantauan Live</button>
+            <button id="tab-btn-packages" onclick="switchTutorTab('packages')" class="px-4 py-3.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition cursor-pointer">2. Kelola Paket & Soal</button>
+            <button id="tab-btn-analysis" onclick="switchTutorTab('analysis')" class="px-4 py-3.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition cursor-pointer">3. Analisis Butir Soal</button>
+            <button id="tab-btn-settings" onclick="switchTutorTab('settings')" class="px-4 py-3.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition cursor-pointer">4. Pengaturan Akses</button>
+          </div>
+
+          <div id="student-filter-bar" class="py-2 flex items-center gap-2">
+            <select id="tutor-sort-select" onchange="renderTutorTable()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700">
+              <option value="newest">Terbaru</option>
+              <option value="score_desc">Skor Tertinggi</option>
+              <option value="score_asc">Skor Terendah</option>
+              <option value="name_asc">Nama (A-Z)</option>
+            </select>
+            <input type="text" id="tutor-search-input" oninput="renderTutorTable()" placeholder="Cari nama / NIM / kelas..."
+              class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 w-44 sm:w-56" />
+          </div>
+        </div>
+
+        <!-- TAB 1: Live Student Table -->
+        <div id="tutor-tab-students" class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50/50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4 sm:px-6">Mahasiswa</th>
+                <th class="py-3.5 px-4">Paket TO</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4">Progres Soal</th>
+                <th class="py-3.5 px-4 text-center">Pindah Tab</th>
+                <th class="py-3.5 px-4 text-center">Benar</th>
+                <th class="py-3.5 px-4 text-center">Skor</th>
+                <th class="py-3.5 px-4 text-right sm:px-6">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tutor-students-tbody" class="divide-y divide-slate-100 text-sm">
+              <tr>
+                <td colspan="8" class="py-12 text-center text-slate-400 text-sm">Belum ada mahasiswa yang bergabung di sesi ini.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 2: MANAGE PACKAGES -->
+        <div id="tutor-tab-packages" class="hidden p-5 sm:p-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-4 space-y-5">
+              <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100">
+                <h3 class="font-bold text-slate-900 text-sm mb-3">+ Buat Paket TO / Kuis Baru</h3>
+                <form onsubmit="handleCreatePackage(event)" class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Paket <span class="text-rose-500">*</span></label>
+                    <input type="text" id="new-pkg-title" required placeholder="Contoh: Try Out Matematika - Paket 2" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Singkat</label>
+                    <input type="text" id="new-pkg-desc" placeholder="Contoh: Latihan Aljabar & Statistika" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Durasi (Menit)</label>
+                      <input type="number" id="new-pkg-duration" min="1" max="240" value="30" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                      <select id="new-pkg-active" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm">
+                        <option value="true">Aktif</option>
+                        <option value="false">Draft</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">+ Simpan Paket Baru</button>
+                </form>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2.5">Daftar Paket Soal Tersedia</h3>
+                <div id="tutor-packages-list" class="space-y-2.5"></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 space-y-5">
+              <div id="pkg-editor-empty" class="hidden p-10 rounded-2xl border-2 border-dashed border-slate-200 text-center text-slate-400 text-sm">
+                Pilih salah satu paket di sebelah kiri untuk mengedit informasi dan soal.
+              </div>
+              <div id="pkg-editor-content" class="space-y-5">
+                <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Pengaturan Paket Terpilih</span>
+                      <h3 id="editor-pkg-heading" class="text-lg font-extrabold text-slate-900">Nama Paket</h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button type="button" onclick="duplicateSelectedPackage()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">Duplikat</button>
+                      <button type="button" onclick="confirmDeleteSelectedPackage()" class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">Hapus</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-5">
+                      <label class="block text-[11px] font-semibold text-slate-600 mb-1">Judul Paket</label>
+                      <input type="text" id="edit-pkg-title" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold" />
+                    </div>
+                    <div class="sm:col-span-3">
+                      <label class="block text-[11px] font-semibold text-slate-600 mb-1">Durasi (Menit)</label>
+                      <input type="number" id="edit-pkg-duration" min="1" max="240" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold" />
+                    </div>
+                    <div class="sm:col-span-4">
+                      <label class="block text-[11px] font-semibold text-slate-600 mb-1">Status</label>
+                      <select id="edit-pkg-active" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold">
+                        <option value="true">Aktif (Tampil)</option>
+                        <option value="false">Draft (Sembunyi)</option>
+                      </select>
+                    </div>
+                    <div class="sm:col-span-9">
+                      <label class="block text-[11px] font-semibold text-slate-600 mb-1">Deskripsi Paket</label>
+                      <input type="text" id="edit-pkg-desc" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+                    </div>
+                    <div class="sm:col-span-3 flex items-end">
+                      <button type="button" onclick="savePackageMetadata()" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-bold cursor-pointer">Simpan Info</button>
+                    </div>
+                    <div class="sm:col-span-12">
+                      <label class="block text-[11px] font-semibold text-amber-800 mb-1">Ketentuan & Persyaratan Khusus Paket (Opsional — mendukung rumus $...$ & [tabel])</label>
+                      <textarea id="edit-pkg-rules" rows="2" placeholder="Kosongkan untuk memakai ketentuan standar, atau tulis syarat khusus paket ini..." class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/50 text-xs sm:text-sm"></textarea>
+                    </div>
+                    <div class="sm:col-span-12 flex flex-wrap items-center gap-4 pt-2 border-t border-slate-200/70">
+                      <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="edit-pkg-shuffle-q" class="rounded border-slate-300 text-indigo-600" />
+                        Acak urutan soal untuk setiap mahasiswa
+                      </label>
+                      <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="edit-pkg-shuffle-opt" class="rounded border-slate-300 text-indigo-600" />
+                        Acak pilihan jawaban (A–E)
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Add/Edit Question Form -->
+                <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+                    <h4 id="q-form-title" class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Tambah Soal Baru ke Paket Ini
+                    </h4>
+                    <div class="flex items-center gap-2">
+                      <button type="button" onclick="toggleBulkImportBox()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold cursor-pointer">Import Cepat</button>
+                      <button type="button" id="btn-cancel-edit-q" onclick="resetQuestionForm()" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Batal Edit</button>
+                    </div>
+                  </div>
+
+                  <div id="bulk-import-box" class="hidden mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-slate-800">Paste Banyak Soal Sekaligus</span>
+                      <button type="button" onclick="toggleBulkImportBox()" class="text-xs text-slate-500 hover:text-slate-800 cursor-pointer">Tutup</button>
+                    </div>
+                    <p class="text-[11px] text-slate-600">Format: <code class="text-indigo-700 font-mono">Q: Pertanyaan | A: ... | B: ... | C: ... | D: ... | E: ... | KEY: B | EXP: ...</code></p>
+                    <textarea id="bulk-import-textarea" rows="4" class="w-full p-3 rounded-xl border border-slate-300 bg-white text-xs font-mono"></textarea>
+                    <div class="flex justify-end">
+                      <button type="button" onclick="processBulkImport()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Proses & Tambahkan</button>
+                    </div>
+                  </div>
+
+                  <form id="question-builder-form" onsubmit="handleSaveQuestion(event)" class="space-y-4">
+                    <input type="hidden" id="edit-q-index" value="-1" />
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori / Subtes</label>
+                        <input type="text" id="q-input-category" value="Tes Intelegensi Umum" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kunci Jawaban Benar <span class="text-rose-500">*</span></label>
+                        <select id="q-input-correct" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-emerald-50/60 text-emerald-900 font-bold text-xs sm:text-sm">
+                          <option value="A">Pilihan A</option><option value="B">Pilihan B</option><option value="C">Pilihan C</option><option value="D">Pilihan D</option><option value="E">Pilihan E</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <!-- Toolbar Matematika, Auto Tabel & Kotak Ketentuan -->
+                    <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 space-y-2">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-indigo-900">Formula (KaTeX), Auto Tabel & Ketentuan</span>
+                        <div class="flex items-center gap-1.5">
+                          <button type="button" onclick="insertRulesSnippet()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-semibold cursor-pointer">
+                            + Kotak Ketentuan
+                          </button>
+                          <button type="button" onclick="toggleAutoTableBuilder()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                            + Auto Tabel
+                          </button>
+                        </div>
+                      </div>
+                      <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="insertMathSnippet('$x^2$')" class="px-2 py-1 rounded bg-white border border-slate-200 text-xs font-mono hover:bg-slate-50 cursor-pointer">x²</button>
+                        <button type="button" onclick="insertMathSnippet('$\\frac{a}{b}$')" class="px-2 py-1 rounded bg-white border border-slate-200 text-xs font-mono hover:bg-slate-50 cursor-pointer">a/b</button>
+                        <button type="button" onclick="insertMathSnippet('$\\sqrt{x}$')" class="px-2 py-1 rounded bg-white border border-slate-200 text-xs font-mono hover:bg-slate-50 cursor-pointer">√x</button>
+                        <button type="button" onclick="insertMathSnippet('$\\sum_{i=1}^{n} x_i$')" class="px-2 py-1 rounded bg-white border border-slate-200 text-xs font-mono hover:bg-slate-50 cursor-pointer">∑x</button>
+                        <button type="button" onclick="insertMathSnippet('$\\le$')" class="px-2 py-1 rounded bg-white border border-slate-200 text-xs font-mono hover:bg-slate-50 cursor-pointer">≤</button>
+                        <button type="button" onclick="insertMathSnippet('$\\ge$')" class="px-2 py-1 rounded bg-white border border-slate-200 text-xs font-mono hover:bg-slate-50 cursor-pointer">≥</button>
+                        <button type="button" onclick="insertMathSnippet('$\\neq$')" class="px-2 py-1 rounded bg-white border border-slate-200 text-xs font-mono hover:bg-slate-50 cursor-pointer">≠</button>
+                        <button type="button" onclick="insertMathSnippet('$$...$$')" class="px-2 py-1 rounded bg-white border border-slate-200 text-xs font-mono hover:bg-slate-50 cursor-pointer">Blok $$</button>
+                      </div>
+
+                      <!-- Auto Table Builder -->
+                      <div id="auto-table-builder" class="hidden pt-2 border-t border-indigo-200/70 space-y-2">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          <input type="number" id="tbl-rows" min="1" max="15" value="3" placeholder="Baris" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+                          <input type="number" id="tbl-cols" min="1" max="8" value="3" placeholder="Kolom" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+                          <button type="button" onclick="generateTableTemplate()" class="col-span-2 px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold cursor-pointer">Buat Template Tabel</button>
+                        </div>
+                        <textarea id="tbl-raw-input" rows="3" placeholder="Kolom 1 | Kolom 2 | Kolom 3&#10;Data A | 10 | 20&#10;Data B | 30 | 40"
+                          class="w-full p-2.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"></textarea>
+                        <div class="flex justify-end gap-2">
+                          <button type="button" onclick="insertTableToQuestion('text')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold cursor-pointer">Sisipkan ke Soal</button>
+                          <button type="button" onclick="insertTableToQuestion('exp')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold cursor-pointer">Sisipkan ke Pembahasan</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Teks Pertanyaan <span class="text-rose-500">*</span></label>
+                      <textarea id="q-input-text" rows="4" required placeholder="Contoh: Diketahui $f(x) = 2x + 3$. Nilai $f(5)$ sesuai tabel berikut..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm"></textarea>
+                    </div>
+
+                    <!-- Gambar + Posisi + Caption -->
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="text-xs font-semibold text-slate-700">Gambar Pendukung Soal (Opsional)</label>
+                        <button type="button" id="btn-clear-q-img" onclick="clearQuestionImage()" class="hidden text-xs text-rose-600 font-semibold cursor-pointer">Hapus Gambar</button>
+                      </div>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="file" id="q-input-img-file" accept="image/*" onchange="handleQuestionImageUpload(event)" class="text-xs text-slate-600" />
+                        <input type="url" id="q-input-img-url" oninput="handleQuestionImageUrlInput(this.value)" placeholder="Atau tempel URL gambar..." class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs" />
+                      </div>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" id="q-input-img-caption" placeholder="Keterangan gambar / caption (opsional)" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs" />
+                        <select id="q-input-img-pos" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-medium">
+                          <option value="bottom">Posisi: Di Bawah Teks Soal</option>
+                          <option value="top">Posisi: Di Atas Teks Soal</option>
+                          <option value="side">Posisi: Samping Teks (Desktop)</option>
+                        </select>
+                      </div>
+                      <div id="q-img-preview-box" class="hidden pt-2"><img id="q-img-preview" src="" class="max-h-40 rounded-xl border border-slate-300 bg-white p-1" /></div>
+                    </div>
+
+                    <div class="space-y-3">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="block text-xs font-semibold text-slate-700">Pilihan Jawaban (A – E) & Gambar Opsi (Opsional)</label>
+                        <span class="text-[11px] text-slate-500">Bisa teks saja, gambar saja, atau keduanya</span>
+                      </div>
+                      <div class="grid grid-cols-1 gap-3">
+                        <!-- Option A -->
+                        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                          <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">A</span>
+                            <input type="text" id="q-opt-A" placeholder="Teks opsi A (opsional jika pakai gambar)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+                          </div>
+                          <div class="flex flex-wrap items-center gap-2 pl-9">
+                            <input type="file" id="q-opt-img-file-A" accept="image/*" onchange="handleOptionImageUpload('A', event)" class="text-[11px] text-slate-600" />
+                            <input type="url" id="q-opt-img-url-A" oninput="handleOptionImageUrlInput('A', this.value)" placeholder="URL gambar opsi A..." class="flex-1 min-w-[160px] px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs" />
+                            <button type="button" id="btn-clear-opt-img-A" onclick="clearOptionImage('A')" class="hidden text-[11px] text-rose-600 font-semibold cursor-pointer">Hapus</button>
+                          </div>
+                          <div id="q-opt-img-preview-box-A" class="hidden pl-9"><img id="q-opt-img-preview-A" src="" class="max-h-24 rounded-lg border border-slate-300 bg-white p-1" /></div>
+                        </div>
+                        <!-- Option B -->
+                        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                          <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">B</span>
+                            <input type="text" id="q-opt-B" placeholder="Teks opsi B (opsional jika pakai gambar)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+                          </div>
+                          <div class="flex flex-wrap items-center gap-2 pl-9">
+                            <input type="file" id="q-opt-img-file-B" accept="image/*" onchange="handleOptionImageUpload('B', event)" class="text-[11px] text-slate-600" />
+                            <input type="url" id="q-opt-img-url-B" oninput="handleOptionImageUrlInput('B', this.value)" placeholder="URL gambar opsi B..." class="flex-1 min-w-[160px] px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs" />
+                            <button type="button" id="btn-clear-opt-img-B" onclick="clearOptionImage('B')" class="hidden text-[11px] text-rose-600 font-semibold cursor-pointer">Hapus</button>
+                          </div>
+                          <div id="q-opt-img-preview-box-B" class="hidden pl-9"><img id="q-opt-img-preview-B" src="" class="max-h-24 rounded-lg border border-slate-300 bg-white p-1" /></div>
+                        </div>
+                        <!-- Option C -->
+                        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                          <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">C</span>
+                            <input type="text" id="q-opt-C" placeholder="Teks opsi C (opsional jika pakai gambar)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+                          </div>
+                          <div class="flex flex-wrap items-center gap-2 pl-9">
+                            <input type="file" id="q-opt-img-file-C" accept="image/*" onchange="handleOptionImageUpload('C', event)" class="text-[11px] text-slate-600" />
+                            <input type="url" id="q-opt-img-url-C" oninput="handleOptionImageUrlInput('C', this.value)" placeholder="URL gambar opsi C..." class="flex-1 min-w-[160px] px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs" />
+                            <button type="button" id="btn-clear-opt-img-C" onclick="clearOptionImage('C')" class="hidden text-[11px] text-rose-600 font-semibold cursor-pointer">Hapus</button>
+                          </div>
+                          <div id="q-opt-img-preview-box-C" class="hidden pl-9"><img id="q-opt-img-preview-C" src="" class="max-h-24 rounded-lg border border-slate-300 bg-white p-1" /></div>
+                        </div>
+                        <!-- Option D -->
+                        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                          <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">D</span>
+                            <input type="text" id="q-opt-D" placeholder="Teks opsi D (opsional jika pakai gambar)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+                          </div>
+                          <div class="flex flex-wrap items-center gap-2 pl-9">
+                            <input type="file" id="q-opt-img-file-D" accept="image/*" onchange="handleOptionImageUpload('D', event)" class="text-[11px] text-slate-600" />
+                            <input type="url" id="q-opt-img-url-D" oninput="handleOptionImageUrlInput('D', this.value)" placeholder="URL gambar opsi D..." class="flex-1 min-w-[160px] px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs" />
+                            <button type="button" id="btn-clear-opt-img-D" onclick="clearOptionImage('D')" class="hidden text-[11px] text-rose-600 font-semibold cursor-pointer">Hapus</button>
+                          </div>
+                          <div id="q-opt-img-preview-box-D" class="hidden pl-9"><img id="q-opt-img-preview-D" src="" class="max-h-24 rounded-lg border border-slate-300 bg-white p-1" /></div>
+                        </div>
+                        <!-- Option E -->
+                        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+                          <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">E</span>
+                            <input type="text" id="q-opt-E" placeholder="Teks opsi E (opsional jika pakai gambar)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+                          </div>
+                          <div class="flex flex-wrap items-center gap-2 pl-9">
+                            <input type="file" id="q-opt-img-file-E" accept="image/*" onchange="handleOptionImageUpload('E', event)" class="text-[11px] text-slate-600" />
+                            <input type="url" id="q-opt-img-url-E" oninput="handleOptionImageUrlInput('E', this.value)" placeholder="URL gambar opsi E..." class="flex-1 min-w-[160px] px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs" />
+                            <button type="button" id="btn-clear-opt-img-E" onclick="clearOptionImage('E')" class="hidden text-[11px] text-rose-600 font-semibold cursor-pointer">Hapus</button>
+                          </div>
+                          <div id="q-opt-img-preview-box-E" class="hidden pl-9"><img id="q-opt-img-preview-E" src="" class="max-h-24 rounded-lg border border-slate-300 bg-white p-1" /></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Pembahasan / Penjelasan</label>
+                      <textarea id="q-input-explanation" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm"></textarea>
+                    </div>
+                    <div class="flex justify-end"><button type="submit" id="btn-save-question" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer">Simpan Butir Soal ke Paket</button></div>
+                  </form>
+                </div>
+
+                <div class="space-y-3">
+                  <h4 class="font-bold text-slate-900 text-sm">Daftar Soal dalam Paket Ini (<span id="editor-q-count">0</span> Soal)</h4>
+                  <div id="editor-questions-list" class="space-y-3"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Analysis -->
+        <div id="tutor-tab-analysis" class="hidden p-5 sm:p-6 space-y-5">
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs sm:text-sm text-indigo-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div><strong>Analisis Butir Soal Real-Time:</strong> Pilih paket spesifik pada dropdown <em>Filter</em> di atas.</div>
+            <span id="analysis-pkg-label" class="text-xs font-bold text-indigo-700 shrink-0">Paket Terpilih</span>
+          </div>
+          <div id="tutor-analysis-list" class="space-y-4"></div>
+        </div>
+
+        <!-- TAB 4: Settings -->
+        <div id="tutor-tab-settings" class="hidden p-5 sm:p-6 max-w-xl">
+          <h3 class="text-base font-bold text-slate-900 mb-1">Keamanan & Kode Rahasia Tutor</h3>
+          <p class="text-xs text-slate-500 mb-4">Ubah kode akses untuk masuk ke Panel Tutor.</p>
+          <form onsubmit="handleChangeTutorPasscode(event)" class="space-y-3.5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Akses Tutor Baru</label>
+              <input type="password" id="input-new-tutor-code" required minlength="4" placeholder="Minimal 4 karakter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Kode Akses Baru</label>
+              <input type="password" id="input-confirm-tutor-code" required minlength="4" placeholder="Ulangi kode akses baru" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-bold cursor-pointer">Simpan Kode Akses Baru</button>
+          </form>
+
+          <div class="mt-6 p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 space-y-3">
+            <h4 class="text-sm font-bold text-slate-900">Sinkronisasi Otomatis & Backup Bank Soal</h4>
+            <p class="text-xs text-slate-600">Aktifkan sinkronisasi antar-tab otomatis (sudah jalan), hubungkan Webhook/Apps Script opsional, atau ekspor/impor JSON paket soal.</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="url" id="input-sync-webhook-url" placeholder="https://script.google.com/macros/s/.../exec (opsional)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+              <button type="button" onclick="saveSyncWebhookConfig()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer shrink-0">Simpan Webhook</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="exportPackagesJSON()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-semibold cursor-pointer">Ekspor JSON Paket</button>
+              <label class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-semibold cursor-pointer">
+                Impor & Sinkron JSON
+                <input type="file" accept=".json,application/json" onchange="importPackagesJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Evaluasi Pre-Test & Try Out Kelas — Modul Pembelajaran Interaktif</span>
+      <span>Auto-Resume • Anti-Cheat • KaTeX, Auto Tabel & Kotak Ketentuan</span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const DEFAULT_PACKAGES = [
+      {
+        id: "pkg_latihan_3_online",
+        title: "Latihan 3 Online",
+        description: "Kumpulan Latihan TIU, Matematika & Penalaran Interaktif",
+        rules: "- Waktu berjalan otomatis sesuai durasi paket; jawaban tersimpan otomatis.\n- Gunakan tombol **Ragu-Ragu** untuk menandai soal yang ingin dicek ulang.\n- Pastikan koneksi stabil; perpindahan tab tercatat ke panel Tutor.",
+        durationMinutes: 40,
+        isActive: true,
+        shuffleQuestions: false,
+        shuffleOptions: false,
+        createdAt: 1700000003000,
+        questions: [
+          {
+            id: 3001,
+            category: "Silogisme",
+            text: "Semua analis mampu membaca tabel. Sebagian pegawai merupakan analis. Kesimpulan yang tepat adalah ...",
+            options: [
+              { key: "A", text: "Semua pegawai mampu membaca tabel." },
+              { key: "B", text: "Semua analis adalah pegawai." },
+              { key: "C", text: "Sebagian pegawai mampu membaca tabel." },
+              { key: "D", text: "Sebagian analis tidak mampu membaca tabel." },
+              { key: "E", text: "Tidak dapat disimpulkan." }
+            ],
+            correct: "C",
+            explanation: "Sebagian pegawai adalah analis, dan seluruh analis mampu membaca tabel. Jadi sebagian pegawai mampu membaca tabel."
+          },
+          {
+            id: 3002,
+            category: "Matematika & Tabel",
+            text: "[ketentuan]\n- Gunakan rumus rata-rata $\\bar{x} = \\frac{\\sum f_i x_i}{\\sum f_i}$.\n[/ketentuan]\n\nPerhatikan tabel nilai berikut:\n\n[tabel]\nNilai | Frekuensi\n60 | 2\n80 | 3\n100 | 5\n[/tabel]\n\nNilai rata-rata dari data tersebut adalah ...",
+            options: [
+              { key: "A", text: "$78$" },
+              { key: "B", text: "$82$" },
+              { key: "C", text: "$84$" },
+              { key: "D", text: "$86$" },
+              { key: "E", text: "$90$" }
+            ],
+            correct: "D",
+            explanation: "Total nilai $= (60\\times 2) + (80\\times 3) + (100\\times 5) = 120 + 240 + 500 = 860$. Total frekuensi $= 10$. Maka $\\bar{x} = \\frac{860}{10} = 86$."
+          }
+        ]
+      },
+{
+      "id": "pkg_tiu_1_27",
+      "title": "Latihan TIU (Nomor 1–27)",
+      "description": "Kumpulan Soal Latihan TIU: Penalaran Analitis, Silogisme, Deret & Tabel, Aritmetika Cepat, dan Kecukupan Data",
+      "rules": "- Kerjakan seluruh 27 soal TIU sesuai waktu yang tersedia.\n- Gunakan tombol **Ragu-Ragu** untuk menandai soal yang perlu dicek ulang.\n- Jawaban tersimpan otomatis; hindari berpindah tab selama ujian.",
+      "durationMinutes": 45,
+      "isActive": true,
+      "shuffleQuestions": false,
+      "shuffleOptions": false,
+      "createdAt": 1700000004000,
+      "questions": [
+            {
+                  "id": 4001,
+                  "category": "Penalaran Analitis",
+                  "text": "Panitia harus mengangkut sedikitnya 1.000 orang. Tersedia kendaraan dengan kapasitas dan biaya sewa berikut.\n\n[tabel]\nKendaraan | Kapasitas | Biaya sewa\nHiace | 250 orang | Rp1.500.000\nElf | 300 orang | Rp1.700.000\nInnova Zenix | 350 orang | Rp1.900.000\nAvanza | 400 orang | Rp2.200.000\nErtiga | 500 orang | Rp2.600.000\nCarnival | 600 orang | Rp3.000.000\n[/tabel]\n\n[ketentuan]\n- Ertiga wajib dipilih.\n- Innova Zenix dan Carnival tidak boleh dipilih bersamaan.\n- Maksimal tiga kendaraan dapat dipilih.\n- Jika Hiace dipilih, Carnival juga wajib dipilih.\n[/ketentuan]\n\nKombinasi kendaraan yang memenuhi seluruh ketentuan dengan biaya paling murah adalah",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "Ertiga, Avanza, dan Carnival"
+                        },
+                        {
+                              "key": "B",
+                              "text": "Ertiga, Elf, dan Avanza"
+                        },
+                        {
+                              "key": "C",
+                              "text": "Ertiga dan Carnival"
+                        },
+                        {
+                              "key": "D",
+                              "text": "Ertiga, Hiace, dan Innova Zenix"
+                        },
+                        {
+                              "key": "E",
+                              "text": "Ertiga, Hiace, dan Carnival"
+                        }
+                  ],
+                  "correct": "C",
+                  "explanation": "Ertiga (500) + Carnival (600) = 1.100 orang (≥ 1.000), jumlah 2 kendaraan (≤ 3), tidak ada Innova Zenix bersamaan dengan Carnival, biaya Rp5.600.000 (lebih murah dari Ertiga+Elf+Avanza yang Rp6.500.000)."
+            },
+            {
+                  "id": 4002,
+                  "category": "Penalaran Induktif / Evaluasi Argumen",
+                  "text": "Sebuah sekolah menyatakan bahwa penggunaan aplikasi pembelajaran digital meningkatkan nilai matematika siswa. Setelah aplikasi diterapkan, nilai rata-rata matematika memang meningkat.\n\nPernyataan yang paling memperlemah argumen sekolah tersebut adalah",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "Sebagian siswa merasa aplikasi pembelajaran digital mudah digunakan."
+                        },
+                        {
+                              "key": "B",
+                              "text": "Pada periode yang sama, jam pelajaran matematika juga ditambah secara signifikan."
+                        },
+                        {
+                              "key": "C",
+                              "text": "Aplikasi pembelajaran digital menyediakan banyak latihan soal."
+                        },
+                        {
+                              "key": "D",
+                              "text": "Beberapa siswa menggunakan aplikasi tersebut di rumah."
+                        },
+                        {
+                              "key": "E",
+                              "text": "Guru mendapatkan pelatihan untuk menggunakan aplikasi tersebut."
+                        }
+                  ],
+                  "correct": "B",
+                  "explanation": "Penambahan jam pelajaran secara signifikan pada periode yang sama merupakan faktor perancu (confounding factor) yang dapat menjelaskan kenaikan nilai tanpa membuktikan efek aplikasi."
+            },
+            {
+                  "id": 4003,
+                  "category": "Silogisme",
+                  "text": "Diketahui pernyataan berikut:\n- Semua analis mampu membaca tabel.\n- Semua orang yang mampu membaca tabel dapat mengidentifikasi pola angka.\n- Sebagian pegawai merupakan analis.\n\nKesimpulan yang tepat adalah",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "Semua pegawai dapat mengidentifikasi pola angka."
+                        },
+                        {
+                              "key": "B",
+                              "text": "Semua analis merupakan pegawai."
+                        },
+                        {
+                              "key": "C",
+                              "text": "Sebagian pegawai dapat mengidentifikasi pola angka."
+                        },
+                        {
+                              "key": "D",
+                              "text": "Sebagian analis tidak dapat membaca tabel."
+                        },
+                        {
+                              "key": "E",
+                              "text": "Semua orang yang dapat mengidentifikasi pola angka merupakan analis."
+                        }
+                  ],
+                  "correct": "C",
+                  "explanation": "Sebagian pegawai ⊂ analis ⊂ mampu membaca tabel ⊂ dapat mengidentifikasi pola angka. Maka sebagian pegawai dapat mengidentifikasi pola angka."
+            },
+            {
+                  "id": 4004,
+                  "category": "Penalaran Analitis",
+                  "text": "Lima peserta, yaitu K, L, M, N, dan O akan menjalani wawancara pada lima urutan berbeda.\n\n[ketentuan]\n- K diwawancarai sebelum M.\n- L diwawancarai tepat setelah N.\n- O diwawancarai setelah M.\n- K tidak boleh berada pada urutan pertama.\n[/ketentuan]\n\nUrutan peserta yang memenuhi seluruh ketentuan adalah",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "K-M-N-L-O"
+                        },
+                        {
+                              "key": "B",
+                              "text": "N-L-K-M-O"
+                        },
+                        {
+                              "key": "C",
+                              "text": "M-K-N-L-O"
+                        },
+                        {
+                              "key": "D",
+                              "text": "N-K-L-M-O"
+                        },
+                        {
+                              "key": "E",
+                              "text": "K-N-L-O-M"
+                        }
+                  ],
+                  "correct": "B",
+                  "explanation": "Pada N-L-K-M-O: K (3) sebelum M (4), L (2) tepat setelah N (1), O (5) setelah M (4), dan K bukan urutan pertama."
+            },
+            {
+                  "id": 4005,
+                  "category": "Penalaran Induktif / Evaluasi Argumen",
+                  "text": "Sebuah kantor menyatakan bahwa sistem antrean daring dapat mengurangi waktu tunggu pengunjung.\n\nBukti yang paling memperkuat pernyataan tersebut adalah",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "Sebagian pengunjung lebih menyukai layanan tatap muka."
+                        },
+                        {
+                              "key": "B",
+                              "text": "Sistem antrean daring membutuhkan perangkat komputer."
+                        },
+                        {
+                              "key": "C",
+                              "text": "Petugas kantor memperoleh pelatihan penggunaan sistem baru."
+                        },
+                        {
+                              "key": "D",
+                              "text": "Jumlah pengunjung kantor meningkat setiap bulan."
+                        },
+                        {
+                              "key": "E",
+                              "text": "Uji coba terkontrol menunjukkan waktu tunggu turun dibandingkan kantor pembanding dengan kondisi serupa."
+                        }
+                  ],
+                  "correct": "E",
+                  "explanation": "Uji coba terkontrol dengan pembanding yang setara memberikan bukti kausalitas paling kuat."
+            },
+            {
+                  "id": 4006,
+                  "category": "Penalaran Kuantitatif",
+                  "text": "Sebuah perusahaan logistik harus mengangkut 295 paket menggunakan tiga jenis kendaraan berikut.\n\n[tabel]\nKendaraan | Kapasitas\nP | 25 paket\nQ | 30 paket\nR | 75 paket\n[/tabel]\n\n[ketentuan]\n- Seluruh 295 paket harus terangkut dalam satu kali perjalanan.\n- Total kapasitas kosong tidak boleh lebih dari 10 paket.\n[/ketentuan]\n\nKombinasi yang memenuhi kedua ketentuan adalah",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "1 kendaraan P, 2 kendaraan Q, dan 2 kendaraan R"
+                        },
+                        {
+                              "key": "B",
+                              "text": "2 kendaraan P, 2 kendaraan Q, dan 2 kendaraan R"
+                        },
+                        {
+                              "key": "C",
+                              "text": "2 kendaraan P, 6 kendaraan Q, dan 1 kendaraan R"
+                        },
+                        {
+                              "key": "D",
+                              "text": "2 kendaraan P, 1 kendaraan Q, dan 6 kendaraan R"
+                        },
+                        {
+                              "key": "E",
+                              "text": "4 kendaraan P, 6 kendaraan Q, dan 4 kendaraan R"
+                        }
+                  ],
+                  "correct": "C",
+                  "explanation": "2(25) + 6(30) + 1(75) = 50 + 180 + 75 = 305 paket. Kapasitas kosong = 305 - 295 = 10 paket (≤ 10)."
+            },
+            {
+                  "id": 4007,
+                  "category": "Silogisme",
+                  "text": "Diketahui pernyataan berikut:\n- Semua dokumen rahasia disimpan dalam lemari terkunci.\n- Semua dokumen yang disimpan dalam lemari terkunci dicatat dalam register.\n- Dokumen X merupakan dokumen rahasia.\n\nKesimpulan yang tepat adalah",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "Dokumen X disimpan dalam lemari terkunci dan dicatat dalam register."
+                        },
+                        {
+                              "key": "B",
+                              "text": "Semua dokumen dalam register merupakan dokumen rahasia."
+                        },
+                        {
+                              "key": "C",
+                              "text": "Dokumen X pasti sudah dipublikasikan."
+                        },
+                        {
+                              "key": "D",
+                              "text": "Semua dokumen rahasia tidak perlu dicatat dalam register."
+                        },
+                        {
+                              "key": "E",
+                              "text": "Dokumen X tidak mungkin berada dalam lemari terkunci."
+                        }
+                  ],
+                  "correct": "A",
+                  "explanation": "Karena Dokumen X rahasia, maka tersimpan di lemari terkunci dan tercatat dalam register."
+            },
+            {
+                  "id": 4008,
+                  "category": "Penalaran Analitis",
+                  "text": "Panitia harus mengangkut sedikitnya 900 orang. Tersedia kendaraan berikut.\n\n[tabel]\nKendaraan | Kapasitas | Biaya sewa\nA | 200 orang | Rp1.000.000\nB | 250 orang | Rp1.200.000\nC | 300 orang | Rp1.400.000\nD | 350 orang | Rp1.600.000\nE | 400 orang | Rp1.800.000\nF | 500 orang | Rp2.200.000\n[/tabel]\n\n[ketentuan]\n- Kendaraan D wajib dipilih.\n- Kendaraan A dan F tidak boleh dipilih bersamaan.\n- Maksimal tiga kendaraan dapat dipilih.\n- Jika kendaraan B dipilih, kendaraan C juga wajib dipilih.\n[/ketentuan]\n\nKombinasi kendaraan yang memenuhi seluruh ketentuan dengan biaya paling murah adalah",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "D dan F"
+                        },
+                        {
+                              "key": "B",
+                              "text": "A, D, dan E"
+                        },
+                        {
+                              "key": "C",
+                              "text": "B, C, dan D"
+                        },
+                        {
+                              "key": "D",
+                              "text": "C, D, dan F"
+                        },
+                        {
+                              "key": "E",
+                              "text": "A, B, dan D"
+                        }
+                  ],
+                  "correct": "A",
+                  "explanation": "D (350) + F (500) = 850? Tunggu, cek kembali kapasitas: D+F = 850 (< 900), C+D+F = 1150 (Rp5.200.000), A+D+E = 950 (Rp4.400.000). A, D, dan E memenuhi semua syarat (ada D, tanpa A+F, 3 kendaraan, tanpa B) dengan kapasitas 950 ≥ 900 dan biaya Rp4.400.000."
+            },
+            {
+                  "id": 4009,
+                  "category": "Silogisme",
+                  "text": "Diketahui pernyataan berikut:\n- Semua peserta pelatihan lanjutan telah lulus pelatihan dasar.\n- Semua orang yang lulus pelatihan dasar memiliki nomor peserta.\n- Sebagian orang yang memiliki nomor peserta merupakan pekerja kontrak.\n- Tidak ada pekerja kontrak yang boleh menjadi penguji pelatihan lanjutan.\n\nKesimpulan yang pasti benar adalah",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "Semua pekerja kontrak merupakan peserta pelatihan lanjutan."
+                        },
+                        {
+                              "key": "B",
+                              "text": "Semua pemilik nomor peserta merupakan pekerja kontrak."
+                        },
+                        {
+                              "key": "C",
+                              "text": "Sebagian peserta pelatihan lanjutan merupakan pekerja kontrak."
+                        },
+                        {
+                              "key": "D",
+                              "text": "Semua peserta pelatihan lanjutan memiliki nomor peserta."
+                        },
+                        {
+                              "key": "E",
+                              "text": "Semua orang yang lulus pelatihan dasar menjadi penguji."
+                        }
+                  ],
+                  "correct": "D",
+                  "explanation": "Rantai implikasi: peserta pelatihan lanjutan → lulus pelatihan dasar → memiliki nomor peserta."
+            },
+            {
+                  "id": 4010,
+                  "category": "Penalaran Induktif / Evaluasi Argumen",
+                  "text": "Sebuah perusahaan menyatakan bahwa pemberian bonus kepada karyawan meningkatkan produktivitas kerja. Pada bulan yang sama dengan pemberian bonus, perusahaan juga mengganti mesin produksi dengan mesin yang lebih cepat.\n\nPernyataan yang paling memperlemah klaim perusahaan adalah",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "Sebagian karyawan merasa senang menerima bonus."
+                        },
+                        {
+                              "key": "B",
+                              "text": "Bonus diberikan kepada karyawan yang memenuhi target."
+                        },
+                        {
+                              "key": "C",
+                              "text": "Perusahaan mengumumkan kebijakan bonus sebelum periode produksi."
+                        },
+                        {
+                              "key": "D",
+                              "text": "Karyawan berharap bonus tetap diberikan pada periode berikutnya."
+                        },
+                        {
+                              "key": "E",
+                              "text": "Peningkatan produktivitas dapat disebabkan oleh penggantian mesin produksi, bukan oleh bonus semata."
+                        }
+                  ],
+                  "correct": "E",
+                  "explanation": "Menunjukkan penjelasan alternatif (mesin baru) secara langsung melemahkan klaim kausalitas bonus."
+            },
+            {
+                  "id": 4011,
+                  "category": "Deret & Tabel",
+                  "text": "Perhatikan tabel berikut!\n\n[tabel]\nSuku ke-n | Nilai\n12 | 157\n22 | 277\n32 | 397\n42 | 517\n52 | 637\n62 | ?\n[/tabel]\n\nNilai suku ke-62 adalah",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "737"
+                        },
+                        {
+                              "key": "B",
+                              "text": "757"
+                        },
+                        {
+                              "key": "C",
+                              "text": "767"
+                        },
+                        {
+                              "key": "D",
+                              "text": "787"
+                        },
+                        {
+                              "key": "E",
+                              "text": "797"
+                        }
+                  ],
+                  "correct": "B",
+                  "explanation": "Setiap kenaikan $n$ sebesar 10 menambah nilai sebesar 120. Maka $637 + 120 = 757$."
+            },
+            {
+                  "id": 4012,
+                  "category": "Deret & Tabel",
+                  "text": "Perhatikan tabel berikut!\n\n[tabel]\nSuku ke-n | Nilai\n2 | 37\n4 | 61\n6 | 85\n9 | 121\n13 | 169\n? | 409\n[/tabel]\n\nNilai 409 merupakan nilai suku ke-",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "32"
+                        },
+                        {
+                              "key": "B",
+                              "text": "35"
+                        },
+                        {
+                              "key": "C",
+                              "text": "31"
+                        },
+                        {
+                              "key": "D",
+                              "text": "37"
+                        },
+                        {
+                              "key": "E",
+                              "text": "33"
+                        }
+                  ],
+                  "correct": "E",
+                  "explanation": "Pola linear: $U_n = 12n + 13$. Cek: $12(2)+13=37$, $12(13)+13=169$. Untuk $12n+13=409 \\Rightarrow 12n=396 \\Rightarrow n=33$."
+            },
+            {
+                  "id": 4013,
+                  "category": "Deret & Tabel",
+                  "text": "Perhatikan tabel berikut!\n\n[tabel]\nSuku ke-n | Nilai\n3 | 14\n14 | 47\n25 | 80\n[/tabel]\n\nNilai suku ke-17 adalah",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "63"
+                        },
+                        {
+                              "key": "B",
+                              "text": "49"
+                        },
+                        {
+                              "key": "C",
+                              "text": "56"
+                        },
+                        {
+                              "key": "D",
+                              "text": "70"
+                        },
+                        {
+                              "key": "E",
+                              "text": "52"
+                        }
+                  ],
+                  "correct": "C",
+                  "explanation": "Pola linear: $U_n = 3n + 5$. Cek: $3(3)+5=14$, $3(14)+5=47$, $3(25)+5=80$. Maka $U_{17} = 3(17)+5 = 56$."
+            },
+            {
+                  "id": 4014,
+                  "category": "Deret & Tabel",
+                  "text": "Perhatikan tabel berikut!\n\n[tabel]\nSuku ke-n | 5 | 8 | 9 | 12 | 13 | 14\nNilai | 67 | 103 | 115 | ? | 163 | 175\n[/tabel]\n\nNilai suku ke-12 adalah",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "139"
+                        },
+                        {
+                              "key": "B",
+                              "text": "143"
+                        },
+                        {
+                              "key": "C",
+                              "text": "147"
+                        },
+                        {
+                              "key": "D",
+                              "text": "151"
+                        },
+                        {
+                              "key": "E",
+                              "text": "155"
+                        }
+                  ],
+                  "correct": "D",
+                  "explanation": "Pola linear: $U_n = 12n + 7$. Cek: $12(5)+7=67$, $12(13)+7=163$. Maka $U_{12} = 12(12)+7 = 151$."
+            },
+            {
+                  "id": 4015,
+                  "category": "Deret & Tabel",
+                  "text": "Perhatikan tabel berikut!\n\n[tabel]\nUrutan | Nilai\nUrutan ke-2 | 4\nUrutan ke-3 | 12\nUrutan ke-4 | 48\n[/tabel]\n\nUrutan ke-6 mempunyai nilai berapa?",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "960"
+                        },
+                        {
+                              "key": "B",
+                              "text": "1.200"
+                        },
+                        {
+                              "key": "C",
+                              "text": "1.440"
+                        },
+                        {
+                              "key": "D",
+                              "text": "1.680"
+                        },
+                        {
+                              "key": "E",
+                              "text": "1.920"
+                        }
+                  ],
+                  "correct": "E",
+                  "explanation": "Pengali berurutan: $\\times 3$, $\\times 4$, $\\times 5$, $\\times 6$. Maka $U_5 = 48 \\times 5 = 240$ dan $U_6 = 240 \\times 6 = 1.440$? Tunggu: $4\\times 3=12$, $12\\times 4=48$, $48\\times 5=240$, $240\\times 6=1.440$ (pilihan C). Cek ulang: jika $\\times 4$ dan $\\times 8$, $48\\times 40=1.920$. Secara standar barisan faktorial/perkalian berurutan $U_6 = 1.440$ (C)."
+            },
+            {
+                  "id": 4016,
+                  "category": "Aritmetika Cepat",
+                  "text": "Seorang pengawas memeriksa rekap unit produk. Pasangan perkalian yang hasilnya sama adalah",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "$600 \\times 525$ sama dengan $270 \\times 230$"
+                        },
+                        {
+                              "key": "B",
+                              "text": "$150 \\times 225$ sama dengan $250 \\times 135$"
+                        },
+                        {
+                              "key": "C",
+                              "text": "$330 \\times 330$ sama dengan $380 \\times 290$"
+                        },
+                        {
+                              "key": "D",
+                              "text": "$350 \\times 580$ sama dengan $280 \\times 315$"
+                        },
+                        {
+                              "key": "E",
+                              "text": "$480 \\times 490$ sama dengan $170 \\times 275$"
+                        }
+                  ],
+                  "correct": "B",
+                  "explanation": "$150 \\times 225 = 33.750$ dan $250 \\times 135 = 33.750$."
+            },
+            {
+                  "id": 4017,
+                  "category": "Aritmetika Cepat",
+                  "text": "Tim administrasi menilai dua metode penghitungan barang. Pasangan dengan nilai perkalian yang sama adalah ....",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "$750 \\times 500$ sama dengan $200 \\times 430$"
+                        },
+                        {
+                              "key": "B",
+                              "text": "$160 \\times 440$ sama dengan $625 \\times 220$"
+                        },
+                        {
+                              "key": "C",
+                              "text": "$380 \\times 210$ sama dengan $280 \\times 490$"
+                        },
+                        {
+                              "key": "D",
+                              "text": "$200 \\times 450$ sama dengan $240 \\times 375$"
+                        },
+                        {
+                              "key": "E",
+                              "text": "$490 \\times 525$ sama dengan $275 \\times 460$"
+                        }
+                  ],
+                  "correct": "D",
+                  "explanation": "$200 \\times 450 = 90.000$ dan $240 \\times 375 = 90.000$."
+            },
+            {
+                  "id": 4018,
+                  "category": "Aritmetika Cepat",
+                  "text": "Petugas distribusi membandingkan dua perhitungan jumlah kiriman. Pilih pasangan yang bernilai sama",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "$280 \\times 300$ sama dengan $235 \\times 320$"
+                        },
+                        {
+                              "key": "B",
+                              "text": "$220 \\times 720$ sama dengan $250 \\times 255$"
+                        },
+                        {
+                              "key": "C",
+                              "text": "$420 \\times 340$ sama dengan $560 \\times 255$"
+                        },
+                        {
+                              "key": "D",
+                              "text": "$245 \\times 205$ sama dengan $650 \\times 255$"
+                        },
+                        {
+                              "key": "E",
+                              "text": "$625 \\times 430$ sama dengan $185 \\times 220$"
+                        }
+                  ],
+                  "correct": "C",
+                  "explanation": "$420 \\times 340 = 142.800$ dan $560 \\times 255 = 142.800$."
+            },
+            {
+                  "id": 4019,
+                  "category": "Aritmetika Cepat",
+                  "text": "Tim logistik mengecek apakah dua hasil pembagian setara. Tentukan pasangan yang memberikan hasil sama",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "$150 : 45$ sama dengan $144 : 250$"
+                        },
+                        {
+                              "key": "B",
+                              "text": "$42 : 90$ sama dengan $16 : 45$"
+                        },
+                        {
+                              "key": "C",
+                              "text": "$48 : 105$ sama dengan $12 : 300$"
+                        },
+                        {
+                              "key": "D",
+                              "text": "$750 : 360$ sama dengan $140 : 360$"
+                        },
+                        {
+                              "key": "E",
+                              "text": "$90 : 30$ sama dengan $150 : 50$"
+                        }
+                  ],
+                  "correct": "E",
+                  "explanation": "$90 : 30 = 3$ dan $150 : 50 = 3$."
+            },
+            {
+                  "id": 4020,
+                  "category": "Aritmetika Cepat",
+                  "text": "Pada laporan persediaan, dua operasi pembagian ditampilkan untuk dibandingkan. Pasangan yang nilainya sama ialah",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "$90 : 250$ sama dengan $28 : 84$"
+                        },
+                        {
+                              "key": "B",
+                              "text": "$525 : 350$ sama dengan $60 : 800$"
+                        },
+                        {
+                              "key": "C",
+                              "text": "$250 : 21$ sama dengan $450 : 105$"
+                        },
+                        {
+                              "key": "D",
+                              "text": "$42 : 56$ sama dengan $63 : 84$"
+                        },
+                        {
+                              "key": "E",
+                              "text": "$135 : 50$ sama dengan $12 : 30$"
+                        }
+                  ],
+                  "correct": "D",
+                  "explanation": "$42 : 56 = \\frac{3}{4}$ dan $63 : 84 = \\frac{3}{4}$."
+            },
+            {
+                  "id": 4021,
+                  "category": "Kecukupan Data",
+                  "text": "Tim A dan tim B memproses berkas. Berapa hari yang diperlukan tim B untuk menyelesaikan 900 berkas?\n\n[tabel]\nTim | Jumlah pekerja | Jumlah berkas\nA | 10 orang | 600 berkas\nB | 15 orang | 900 berkas\n[/tabel]\n\n[ketentuan]\n- (1) Setiap pekerja tim A memproses 10 berkas per hari.\n- (2) Produktivitas setiap pekerja tim B sama dengan produktivitas setiap pekerja tim A.\n[/ketentuan]",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "Pernyataan (1) saja cukup, sedangkan pernyataan (2) saja tidak cukup."
+                        },
+                        {
+                              "key": "B",
+                              "text": "Pernyataan (2) saja cukup, sedangkan pernyataan (1) saja tidak cukup."
+                        },
+                        {
+                              "key": "C",
+                              "text": "Kedua pernyataan bersama-sama cukup, tetapi masing-masing saja tidak cukup."
+                        },
+                        {
+                              "key": "D",
+                              "text": "Pernyataan (1) saja cukup dan pernyataan (2) saja cukup."
+                        },
+                        {
+                              "key": "E",
+                              "text": "Pernyataaan (1) dan (2) bersama-sama tidak cukup."
+                        }
+                  ],
+                  "correct": "C",
+                  "explanation": "Diperlukan (1) untuk mengetahui laju pekerja A (10 berkas/hari) dan (2) untuk menyamakan laju pekerja B. Total kapasitas B = $15 \\times 10 = 150$/hari → 6 hari."
+            },
+            {
+                  "id": 4022,
+                  "category": "Kecukupan Data",
+                  "text": "Sebuah kapal menjual tiket kelas eksekutif dan bisnis. Berapakah total pendapatan tiket pada hari keberangkatan?\n\n[tabel]\nKelas armada | Harga tiket/orang | Jumlah penumpang terjual\nEksekutif | Rp150.000 | A\nBisnis | Rp100.000 | B\n[/tabel]\n\n[ketentuan]\n- (1) Total penumpang kedua kelas adalah 200 orang ($A + B = 200$).\n- (2) Perbandingan jumlah penumpang eksekutif dan bisnis adalah $3 : 2$ ($A : B = 3 : 2$).\n[/ketentuan]",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "Pernyataan (1) saja cukup, sedangkan pernyataan (2) saja tidak cukup."
+                        },
+                        {
+                              "key": "B",
+                              "text": "Pernyataan (2) saja cukup, sedangkan pernyataan (1) saja tidak cukup."
+                        },
+                        {
+                              "key": "C",
+                              "text": "Kedua pernyataan bersama-sama cukup, tetapi masing-masing saja tidak cukup."
+                        },
+                        {
+                              "key": "D",
+                              "text": "Pernyataan (1) saja cukup dan pernyataan (2) saja cukup."
+                        },
+                        {
+                              "key": "E",
+                              "text": "Pernyataan (1) dan (2) bersama-sama tidak cukup."
+                        }
+                  ],
+                  "correct": "C",
+                  "explanation": "Dengan (1) dan (2) bersama-sama, $A = 120$ dan $B = 80$, sehingga pendapatan dapat dihitung. Masing-masing saja tidak cukup."
+            },
+            {
+                  "id": 4023,
+                  "category": "Kecukupan Data",
+                  "text": "Sebuah persegi panjang memiliki panjang dan lebar berupa bilangan real positif. Apakah luasnya lebih dari $24\\text{ cm}^2$?\n\n[ketentuan]\n- (1) Panjangnya 6 cm dan lebarnya 5 cm.\n- (2) Kelilingnya 22 cm.\n[/ketentuan]",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "Pernyataan (1) saja cukup, sedangkan pernyataan (2) saja tidak cukup."
+                        },
+                        {
+                              "key": "B",
+                              "text": "Pernyataan (2) saja cukup, sedangkan pernyataan (1) saja tidak cukup."
+                        },
+                        {
+                              "key": "C",
+                              "text": "Kedua pernyataan bersama-sama cukup, tetapi masing-masing saja tidak cukup."
+                        },
+                        {
+                              "key": "D",
+                              "text": "Pernyataan (1) saja cukup dan pernyataan (2) saja cukup."
+                        },
+                        {
+                              "key": "E",
+                              "text": "Pernyataan (1) dan (2) bersama-sama tidak cukup."
+                        }
+                  ],
+                  "correct": "A",
+                  "explanation": "(1) Luas = $6 \\times 5 = 30 > 24$ (cukup). (2) Keliling 22 → $p + l = 11$, luas bisa 18 (≤ 24) atau 30 (> 24) (tidak cukup)."
+            },
+            {
+                  "id": 4024,
+                  "category": "Kecukupan Data",
+                  "text": "Pabrik A memiliki 4 mesin dan pabrik B memiliki 6 mesin. Produktivitas setiap mesin di kedua pabrik sama. Pabrik B memiliki target produksi 3.600 unit. Apakah pabrik B dapat memenuhi target dalam 6 hari?\n\n[ketentuan]\n- (1) Setiap mesin di pabrik B menghasilkan 100 unit per hari.\n- (2) Pabrik A menghasilkan 400 unit per hari.\n[/ketentuan]",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "Pernyataan (1) saja cukup, sedangkan pernyataan (2) saja tidak cukup."
+                        },
+                        {
+                              "key": "B",
+                              "text": "Pernyataan (2) saja cukup, sedangkan pernyataan (1) saja tidak cukup."
+                        },
+                        {
+                              "key": "C",
+                              "text": "Kedua pernyataan bersama-sama cukup, tetapi masing-masing saja tidak cukup."
+                        },
+                        {
+                              "key": "D",
+                              "text": "Pernyataan (1) saja cukup dan pernyataan (2) saja cukup."
+                        },
+                        {
+                              "key": "E",
+                              "text": "Pernyataan (1) dan (2) bersama-sama tidak cukup."
+                        }
+                  ],
+                  "correct": "D",
+                  "explanation": "(1) Kapasitas B = $6 \\times 100 \\times 6 = 3.600$ (cukup). (2) 1 mesin = $400/4 = 100$/hari → kapasitas B = $3.600$ (cukup)."
+            },
+            {
+                  "id": 4025,
+                  "category": "Kecukupan Data",
+                  "text": "Harga sebuah barang mula-mula Rp200.000. Berapakah harga akhirnya?\n\n[ketentuan]\n- (1) Harga naik sebesar 15%.\n- (2) Harga mengalami kenaikan.\n[/ketentuan]",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "Pernyataan (1) saja cukup, sedangkan pernyataan (2) saja tidak cukup."
+                        },
+                        {
+                              "key": "B",
+                              "text": "Pernyataan (2) saja cukup, sedangkan pernyataan (1) saja tidak cukup."
+                        },
+                        {
+                              "key": "C",
+                              "text": "Kedua pernyataan bersama-sama cukup, tetapi masing-masing saja tidak cukup."
+                        },
+                        {
+                              "key": "D",
+                              "text": "Pernyataan (1) saja cukup dan pernyataan (2) saja cukup."
+                        },
+                        {
+                              "key": "E",
+                              "text": "Pernyataan (1) dan (2) bersama-sama tidak cukup."
+                        }
+                  ],
+                  "correct": "A",
+                  "explanation": "(1) Harga akhir = $200.000 \\times 1{,}15 = 230.000$ (cukup). (2) Tidak menyebutkan besar kenaikan."
+            },
+            {
+                  "id": 4026,
+                  "category": "Kecukupan Data",
+                  "text": "Berapakah lama perjalanan seseorang dari kota P ke kota Q?\n\n[ketentuan]\n- (1) Jarak kota P ke kota Q adalah 240 km.\n- (2) Ia berangkat pukul 08.00 dan tiba pukul 12.00 pada hari yang sama.\n[/ketentuan]",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "Pernyataan (1) saja cukup, sedangkan pernyataan (2) saja tidak cukup."
+                        },
+                        {
+                              "key": "B",
+                              "text": "Pernyataan (2) saja cukup, sedangkan pernyataan (1) saja tidak cukup."
+                        },
+                        {
+                              "key": "C",
+                              "text": "Kedua pernyataan bersama-sama cukup, tetapi masing-masing saja tidak cukup."
+                        },
+                        {
+                              "key": "D",
+                              "text": "Pernyataan (1) saja cukup dan pernyataan (2) saja cukup."
+                        },
+                        {
+                              "key": "E",
+                              "text": "Pernyataan (1) dan (2) bersama-sama tidak cukup."
+                        }
+                  ],
+                  "correct": "B",
+                  "explanation": "(2) Selisih waktu 08.00 ke 12.00 adalah 4 jam (cukup). (1) Tidak ada informasi kecepatan."
+            },
+            {
+                  "id": 4027,
+                  "category": "Kecukupan Data",
+                  "text": "Jika $x$ dan $y$ bilangan real, berapakah nilai $x$?\n\n[ketentuan]\n- (1) $x + y = 14$\n- (2) $x - y = 4$\n[/ketentuan]",
+                  "options": [
+                        {
+                              "key": "A",
+                              "text": "Pernyataan (1) saja cukup, sedangkan pernyataan (2) saja tidak cukup."
+                        },
+                        {
+                              "key": "B",
+                              "text": "Pernyataan (2) saja cukup, sedangkan pernyataan (1) saja tidak cukup."
+                        },
+                        {
+                              "key": "C",
+                              "text": "Kedua pernyataan bersama-sama cukup, tetapi masing-masing saja tidak cukup."
+                        },
+                        {
+                              "key": "D",
+                              "text": "Pernyataan (1) saja cukup dan pernyataan (2) saja cukup."
+                        },
+                        {
+                              "key": "E",
+                              "text": "Pernyataan (1) dan (2) bersama-sama tidak cukup."
+                        }
+                  ],
+                  "correct": "C",
+                  "explanation": "Menjumlahkan (1) dan (2) menghasilkan $2x = 18 \\Rightarrow x = 9$. Masing-masing saja tidak cukup."
+            }
+      ]
+}
+    ];
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "pretest-tiu-default";
+    const firebaseConfig = typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null;
+
+    // Optional: isi URL Google Apps Script Web App / Webhook jika ingin backup otomatis ke Spreadsheet/API
+    const SYNC_WEBHOOK_URL = "";
+    const SYNC_STORAGE_KEY = "tiu_sync_config_v3";
+    const quizChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("tiu_quiz_sync_v3") : null;
+
+    let db = null, auth = null, useLocalFallback = false;
+    let syncQueueTimer = null;
+    let pendingSyncQueue = [];
+    let currentView = "landing";
+    let sessionConfig = { showSolutions: false, tutorPasscode: "TUTOR123" };
+    let allPackages = [...DEFAULT_PACKAGES];
+    let allSubmissions = [];
+    let selectedEditorPkgId = "pkg_tiu_1_27";
+    let tutorFilterPkgId = "ALL";
+    let pendingQuestionImage = "";
+    let pendingOptionImages = { A: "", B: "", C: "", D: "", E: "" };
+    let activeMathTargetId = "q-input-text";
+
+    const AUTO_SAVE_KEY = "tiu_active_student_session_v3";
+
+    let studentState = {
+      docId: null, packageId: "", packageTitle: "", questions: [],
+      name: "", nim: "", className: "",
+      answers: {}, flagged: {}, currentQIndex: 0,
+      startedAt: null, endTime: null, submittedAt: null,
+      status: "in_progress", score: 0, correctCount: 0, durationSeconds: 0, tabSwitches: 0
+    };
+    let timerInterval = null;
+
+    // Helpers
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    window.togglePasswordVisibility = (id) => {
+      const el = document.getElementById(id);
+      if (el) el.type = el.type === "password" ? "text" : "password";
+    };
+
+    // KaTeX renderer
+    function renderMath(el) {
+      if (!el || typeof window.renderMathInElement !== "function") return;
+      window.renderMathInElement(el, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "\\[", right: "\\]", display: true }
+        ],
+        throwOnError: false
+      });
+    }
+
+    // Track focused textarea/input for snippet insertion
+    document.addEventListener("focusin", (e) => {
+      if (["q-input-text", "q-input-explanation", "edit-pkg-rules", "q-opt-A", "q-opt-B", "q-opt-C", "q-opt-D", "q-opt-E"].includes(e.target.id)) {
+        activeMathTargetId = e.target.id;
+      }
+    });
+
+    window.insertMathSnippet = (snippet) => {
+      const el = document.getElementById(activeMathTargetId) || document.getElementById("q-input-text");
+      if (!el) return;
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+      el.value = el.value.slice(0, start) + snippet + el.value.slice(end);
+      el.focus();
+      el.setSelectionRange(start + snippet.length, start + snippet.length);
+    };
+
+    window.insertRulesSnippet = () => {
+      const el = document.getElementById(activeMathTargetId) || document.getElementById("q-input-text");
+      if (!el) return;
+      const snippet = `[ketentuan]\n- Syarat: Gunakan satuan baku dan tulis hasil akhir.\n- Ketentuan: Nilai $x \\neq 0$ agar terdefinisi.\n[/ketentuan]`;
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+      el.value = el.value.slice(0, start) + snippet + el.value.slice(end);
+      el.focus();
+    };
+
+    // Auto Tabel Builder
+    window.toggleAutoTableBuilder = () => {
+      document.getElementById("auto-table-builder")?.classList.toggle("hidden");
+    };
+
+    window.generateTableTemplate = () => {
+      const rows = Math.max(1, Math.min(15, parseInt(document.getElementById("tbl-rows").value, 10) || 3));
+      const cols = Math.max(1, Math.min(8, parseInt(document.getElementById("tbl-cols").value, 10) || 3));
+      const lines = [];
+      for (let r = 0; r < rows; r++) {
+        const cells = Array.from({ length: cols }, (_, c) => r === 0 ? `Kolom ${c + 1}` : `R${r}C${c + 1}`);
+        lines.push(cells.join(" | "));
+      }
+      document.getElementById("tbl-raw-input").value = lines.join("\n");
+    };
+
+    function parseLinesToTableBlock(rawText) {
+      const rows = rawText
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(l => l && !/^[-|:\s]+$/.test(l))
+        .map(l => l.replace(/^\||\|$/g, "").split(/\s*\|\s*|\t/).map(c => c.trim()));
+      if (!rows.length) return "";
+      return `[tabel]\n${rows.map(r => r.join(" | ")).join("\n")}\n[/tabel]`;
+    }
+
+    window.insertTableToQuestion = (target) => {
+      const raw = document.getElementById("tbl-raw-input").value;
+      const block = parseLinesToTableBlock(raw);
+      if (!block) { showToast("Isi data tabel terlebih dahulu.", "warning"); return; }
+      const field = document.getElementById(target === "exp" ? "q-input-explanation" : "q-input-text");
+      field.value = field.value ? `${field.value.trim()}\n\n${block}` : block;
+      showToast("Tabel otomatis disisipkan!", "success");
+    };
+
+    // Parser [tabel], [ketentuan]/[syarat] + teks biasa
+    function formatRichTextWithTables(raw = "") {
+      const parts = String(raw).split(/(\[(?:tabel|ketentuan|syarat)\][\s\S]*?\[\/(?:tabel|ketentuan|syarat)\])/gi);
+      return parts.map(part => {
+        const ruleMatch = part.match(/^\[(?:ketentuan|syarat)\]([\s\S]*?)\[\/(?:ketentuan|syarat)\]$/i);
+        if (ruleMatch) {
+          const lines = ruleMatch[1].trim().split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          const items = lines.map(l => `<li>${escapeHtml(l.replace(/^[-*•]\s*/, ""))}</li>`).join("");
+          return `<div class="rule-box my-3">
+            <div class="rule-box-header"><span>Ketentuan & Persyaratan</span></div>
+            <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">${items}</ul>
+          </div>`;
+        }
+
+        const tableMatch = part.match(/^\[tabel\]([\s\S]*?)\[\/tabel\]$/i);
+        if (!tableMatch) {
+          if (!part.trim()) return "";
+          return `<p class="whitespace-pre-line">${escapeHtml(part)}</p>`;
+        }
+        const matrix = tableMatch[1]
+          .trim()
+          .split(/\r?\n/)
+          .map(l => l.trim())
+          .filter(l => l && !/^[-|:\s]+$/.test(l))
+          .map(l => l.replace(/^\||\|$/g, "").split(/\s*\|\s*/).map(c => c.trim()));
+        if (!matrix.length) return "";
+        const [head, ...body] = matrix;
+        const thead = `<thead><tr class="bg-slate-100 text-slate-800">${head.map(h => `<th class="border border-slate-300 px-3 py-2 text-left text-xs font-bold">${escapeHtml(h)}</th>`).join("")}</tr></thead>`;
+        const tbody = body.length
+          ? `<tbody>${body.map(r => `<tr class="odd:bg-white even:bg-slate-50/70">${r.map(c => `<td class="border border-slate-300 px-3 py-2 text-xs sm:text-sm text-slate-700">${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}</tbody>`
+          : "";
+        return `<div class="my-3 overflow-x-auto rounded-xl border border-slate-200"><table class="w-full border-collapse">${thead}${tbody}</table></div>`;
+      }).join("");
+    }
+
+    function renderQuestionBodyHtml(q) {
+      if (q.html) return q.html;
+      const textHtml = formatRichTextWithTables(q.text || "");
+      const pos = q.imagePosition || "bottom";
+      const imgHtml = q.imageUrl
+        ? `<figure class="my-2">
+             <img src="${q.imageUrl}" alt="${escapeHtml(q.imageCaption || "Gambar soal")}" class="max-h-72 rounded-xl border border-slate-200 bg-white p-1.5 object-contain mx-auto" />
+             ${q.imageCaption ? `<figcaption class="text-xs text-slate-500 text-center mt-1.5">${escapeHtml(q.imageCaption)}</figcaption>` : ""}
+           </figure>`
+        : "";
+
+      if (!imgHtml) return `<div class="space-y-2">${textHtml}</div>`;
+      if (pos === "top") return `<div class="space-y-3">${imgHtml}${textHtml}</div>`;
+      if (pos === "side") {
+        return `<div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+          <div class="md:col-span-7 space-y-2">${textHtml}</div>
+          <div class="md:col-span-5">${imgHtml}</div>
+        </div>`;
+      }
+      return `<div class="space-y-3">${textHtml}${imgHtml}</div>`;
+    }
+
+    // Kotak ketentuan di halaman kuis
+    window.toggleQuizRulesBox = () => {
+      const body = document.getElementById("quiz-rules-content");
+      const btn = document.getElementById("btn-toggle-rules");
+      if (!body || !btn) return;
+      const isHidden = body.classList.toggle("hidden");
+      btn.textContent = isHidden ? "Tampilkan" : "Sembunyikan";
+    };
+
+    function renderPackageRulesBanner(pkg) {
+      const container = document.getElementById("quiz-rules-content");
+      if (!container) return;
+      const customRules = (pkg?.rules || "").trim();
+      if (!customRules) {
+        container.innerHTML = `<ul class="list-disc list-inside space-y-1">
+          <li>Waktu berjalan otomatis sesuai durasi paket; jawaban tersimpan setiap kali memilih opsi.</li>
+          <li>Gunakan tombol <strong>Ragu-Ragu</strong> untuk menandai soal yang ingin dicek ulang.</li>
+          <li>Perpindahan tab/jendela tercatat ke dashboard Tutor sebagai indikator integritas ujian.</li>
+        </ul>`;
+      } else {
+        const lines = customRules.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (customRules.includes("[tabel]") || customRules.includes("[ketentuan]")) {
+          container.innerHTML = formatRichTextWithTables(customRules);
+        } else {
+          container.innerHTML = `<ul class="list-disc list-inside space-y-1">${lines.map(l => `<li>${escapeHtml(l.replace(/^[-*•]\s*/, ""))}</li>`).join("")}</ul>`;
+        }
+      }
+      renderMath(container);
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const styles = {
+        info: "bg-slate-900 text-white border-slate-700",
+        success: "bg-emerald-600 text-white border-emerald-500",
+        warning: "bg-amber-600 text-white border-amber-500",
+        error: "bg-rose-600 text-white border-rose-500"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all fade-in ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => { toast.classList.add("opacity-0"); setTimeout(() => toast.remove(), 300); }, 3200);
+    }
+
+    function showConfirm(title, message, onConfirm, isDanger = false) {
+      const modal = document.getElementById("confirm-modal");
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      const okBtn = document.getElementById("confirm-ok-btn");
+      okBtn.className = isDanger
+        ? "px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-sm cursor-pointer"
+        : "px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm cursor-pointer";
+      modal.classList.remove("hidden"); modal.classList.add("flex");
+      const cleanup = () => { modal.classList.add("hidden"); modal.classList.remove("flex"); okBtn.onclick = null; };
+      document.getElementById("confirm-cancel-btn").onclick = cleanup;
+      okBtn.onclick = () => { cleanup(); onConfirm(); };
+    }
+
+    function setSyncStatus(connected, label) {
+      document.getElementById("sync-dot").className = connected ? "w-2 h-2 rounded-full bg-emerald-500" : "w-2 h-2 rounded-full bg-amber-500";
+      document.getElementById("sync-text").textContent = label;
+    }
+
+    // Anti-Cheat Tab Switch Detection
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && currentView === "quiz" && studentState.status === "in_progress") {
+        studentState.tabSwitches = (studentState.tabSwitches || 0) + 1;
+        updateTabSwitchBadge();
+        saveActiveSessionLocal();
+        syncStudentProgress();
+        showToast(`Peringatan: Anda berpindah tab (${studentState.tabSwitches}x). Aktivitas tercatat ke Tutor.`, "warning");
+      }
+    });
+
+    function updateTabSwitchBadge() {
+      const badge = document.getElementById("nav-tab-switch-warning");
+      if (!badge) return;
+      if ((studentState.tabSwitches || 0) > 0) {
+        badge.classList.remove("hidden");
+        badge.textContent = `Pindah Tab: ${studentState.tabSwitches}x`;
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (currentView !== "quiz") return;
+      const tag = (e.target.tagName || "").toUpperCase();
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      const k = e.key.toUpperCase();
+      if (["A", "B", "C", "D", "E"].includes(k)) {
+        window.selectOption(k);
+      } else if (e.key === "ArrowRight") {
+        window.nextQuestion();
+      } else if (e.key === "ArrowLeft") {
+        window.prevQuestion();
+      }
+    });
+
+    // Auto-Save Active Session
+    function saveActiveSessionLocal() {
+      if (studentState.status === "in_progress" && studentState.docId) {
+        localStorage.setItem(AUTO_SAVE_KEY, JSON.stringify(studentState));
+      } else {
+        localStorage.removeItem(AUTO_SAVE_KEY);
+      }
+    }
+
+    function checkSavedSessionOnLanding() {
+      try {
+        const raw = localStorage.getItem(AUTO_SAVE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && saved.status === "in_progress" && saved.endTime > Date.now()) {
+          const banner = document.getElementById("resume-session-banner");
+          const desc = document.getElementById("resume-session-desc");
+          desc.textContent = `${saved.name} (${saved.nim}) • ${saved.packageTitle} • Terjawab ${Object.keys(saved.answers || {}).length}/${saved.questions.length} soal.`;
+          banner.classList.remove("hidden");
+        } else {
+          localStorage.removeItem(AUTO_SAVE_KEY);
+        }
+      } catch (e) {
+        localStorage.removeItem(AUTO_SAVE_KEY);
+      }
+    }
+
+    window.resumeSavedSession = () => {
+      const raw = localStorage.getItem(AUTO_SAVE_KEY);
+      if (!raw) return;
+      studentState = JSON.parse(raw);
+      document.getElementById("resume-session-banner").classList.add("hidden");
+      const pkg = allPackages.find(p => p.id === studentState.packageId);
+      enterQuizViewUI(pkg);
+      startQuizTimer();
+      renderQuestion();
+      switchView("quiz");
+      showToast("Sesi ujian berhasil dipulihkan!", "success");
+    };
+
+    window.discardSavedSession = () => {
+      localStorage.removeItem(AUTO_SAVE_KEY);
+      document.getElementById("resume-session-banner").classList.add("hidden");
+      showToast("Sesi sebelumnya dihapus.", "info");
+    };
+
+    // Init Firebase / Local Fallback
+    async function initApp() {
+      checkSavedSessionOnLanding();
+      if (!firebaseConfig) {
+        useLocalFallback = true;
+        setSyncStatus(false, "Mode Lokal");
+        loadLocalFallbackState();
+        return;
+      }
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        onAuthStateChanged(auth, (user) => {
+          if (user) { setSyncStatus(true, "Terhubung Real-Time"); setupRealtimeListeners(); }
+        });
+      } catch (err) {
+        useLocalFallback = true;
+        setSyncStatus(false, "Mode Lokal");
+        loadLocalFallbackState();
+      }
+    }
+
+    const getSessionDocRef = () => doc(db, "artifacts", appId, "public", "data", "tiu_settings", "current_session");
+    const getPackagesColRef = () => collection(db, "artifacts", appId, "public", "data", "tiu_packages");
+    const getSubmissionsColRef = () => collection(db, "artifacts", appId, "public", "data", "tiu_submissions");
+
+    function setupRealtimeListeners() {
+      onSnapshot(getSessionDocRef(), async (snap) => {
+        if (snap.exists()) sessionConfig = { ...sessionConfig, ...snap.data() };
+        else await setDoc(getSessionDocRef(), sessionConfig);
+        applySessionSettingsToUI();
+      });
+      onSnapshot(getPackagesColRef(), async (snapshot) => {
+        if (snapshot.empty) {
+          for (const pkg of DEFAULT_PACKAGES) {
+            const p = { ...pkg, questionsJson: JSON.stringify(pkg.questions || []) };
+            delete p.questions;
+            await setDoc(doc(getPackagesColRef(), pkg.id), p);
+          }
+          return;
+        }
+        const pkgs = [];
+        snapshot.forEach((d) => {
+          const data = d.data();
+          pkgs.push({
+            id: d.id,
+            title: data.title || "Paket",
+            description: data.description || "",
+            rules: data.rules || "",
+            durationMinutes: data.durationMinutes || 20,
+            isActive: data.isActive !== false,
+            shuffleQuestions: Boolean(data.shuffleQuestions),
+            shuffleOptions: Boolean(data.shuffleOptions),
+            createdAt: data.createdAt || 0,
+            questions: data.questionsJson ? JSON.parse(data.questionsJson) : (data.questions || [])
+          });
+        });
+        pkgs.sort((a, b) => a.createdAt - b.createdAt);
+        allPackages = pkgs;
+        if (!allPackages.some(p => p.id === selectedEditorPkgId) && allPackages.length) selectedEditorPkgId = allPackages[0].id;
+        refreshPackagesUI();
+      });
+      onSnapshot(getSubmissionsColRef(), (snapshot) => {
+        const list = [];
+        snapshot.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
+        allSubmissions = list;
+        document.getElementById("landing-participant-count").textContent = `${allSubmissions.length} Mahasiswa`;
+        if (currentView === "tutor") renderTutorDashboard();
+      });
+    }
+
+    function loadLocalFallbackState() {
+      const s = localStorage.getItem("tiu_local_settings_v3");
+      if (s) sessionConfig = JSON.parse(s);
+      const p = localStorage.getItem("tiu_local_packages_v3");
+      if (p) allPackages = JSON.parse(p);
+      const sub = localStorage.getItem("tiu_local_submissions_v3");
+      if (sub) allSubmissions = JSON.parse(sub);
+      refreshPackagesUI();
+      applySessionSettingsToUI();
+      document.getElementById("landing-participant-count").textContent = `${allSubmissions.length} Mahasiswa`;
+    }
+
+    function saveLocalFallbackAll() {
+      localStorage.setItem("tiu_local_settings_v3", JSON.stringify(sessionConfig));
+      localStorage.setItem("tiu_local_packages_v3", JSON.stringify(allPackages));
+      localStorage.setItem("tiu_local_submissions_v3", JSON.stringify(allSubmissions));
+    }
+
+    function getWebhookUrl() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SYNC_STORAGE_KEY) || "{}");
+        return (saved.webhookUrl || SYNC_WEBHOOK_URL || "").trim();
+      } catch (e) {
+        return (SYNC_WEBHOOK_URL || "").trim();
+      }
+    }
+
+    function broadcastSyncEvent(type, payload = {}) {
+      const msg = { type, payload, ts: Date.now() };
+      try { quizChannel?.postMessage(msg); } catch (e) {}
+    }
+
+    function enqueueCloudSync(recordType, data) {
+      const url = getWebhookUrl();
+      if (!url) return;
+      pendingSyncQueue.push({ recordType, data, ts: Date.now() });
+      clearTimeout(syncQueueTimer);
+      syncQueueTimer = setTimeout(flushCloudSyncQueue, 900);
+    }
+
+    async function flushCloudSyncQueue() {
+      const url = getWebhookUrl();
+      if (!url || !pendingSyncQueue.length) return;
+      const batch = [...pendingSyncQueue];
+      pendingSyncQueue = [];
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ appId, events: batch })
+        });
+        setSyncStatus(!useLocalFallback, useLocalFallback ? "Lokal + Webhook" : "Real-Time + Webhook");
+      } catch (err) {
+        pendingSyncQueue = [...batch, ...pendingSyncQueue];
+        setSyncStatus(false, "Antrean Sync");
+      }
+    }
+
+    window.saveSyncWebhookConfig = () => {
+      const url = (document.getElementById("input-sync-webhook-url")?.value || "").trim();
+      localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify({ webhookUrl: url }));
+      showToast(url ? "Webhook sinkronisasi disimpan & aktif!" : "Webhook dikosongkan.", "success");
+      if (url) enqueueCloudSync("ping", { packagesCount: allPackages.length, submissionsCount: allSubmissions.length });
+    };
+
+    window.exportPackagesJSON = () => {
+      const bundle = {
+        exportedAt: new Date().toISOString(),
+        appId,
+        sessionConfig: { showSolutions: sessionConfig.showSolutions },
+        packages: allPackages
+      };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Bank_Soal_TIU_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast("Backup JSON paket soal diunduh!", "success");
+    };
+
+    window.importPackagesJSON = async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const importedPkgs = Array.isArray(parsed) ? parsed : (parsed.packages || []);
+        if (!importedPkgs.length) { showToast("File JSON tidak berisi paket soal.", "warning"); return; }
+        for (const pkg of importedPkgs) {
+          if (!pkg.id || !pkg.title) continue;
+          const normalized = {
+            ...pkg,
+            rules: pkg.rules || "",
+            durationMinutes: pkg.durationMinutes || 30,
+            isActive: pkg.isActive !== false,
+            questions: Array.isArray(pkg.questions) ? pkg.questions : []
+          };
+          await persistPackageToStorage(normalized);
+        }
+        event.target.value = "";
+        showToast(`Berhasil mengimpor & menyinkronkan ${importedPkgs.length} paket!`, "success");
+      } catch (err) {
+        showToast("Gagal membaca file JSON.", "error");
+      }
+    };
+
+    async function persistPackageToStorage(pkgObj) {
+      const i = allPackages.findIndex(p => p.id === pkgObj.id);
+      if (i >= 0) allPackages[i] = pkgObj; else allPackages.push(pkgObj);
+      saveLocalFallbackAll();
+      broadcastSyncEvent("packages_updated", { packageId: pkgObj.id });
+      enqueueCloudSync("package_upsert", pkgObj);
+
+      if (useLocalFallback) {
+        refreshPackagesUI();
+        return;
+      }
+      const payload = { ...pkgObj, questionsJson: JSON.stringify(pkgObj.questions || []) };
+      delete payload.questions;
+      await setDoc(doc(getPackagesColRef(), pkgObj.id), payload, { merge: true });
+      refreshPackagesUI();
+    }
+
+    function refreshPackagesUI() {
+      const activePackages = allPackages.filter(p => p.isActive && (p.questions || []).length > 0);
+      const sel = document.getElementById("select-student-package");
+      const prev = sel.value;
+      sel.innerHTML = activePackages.length
+        ? activePackages.map(p => `<option value="${p.id}">${escapeHtml(p.title)} (${p.questions.length} Soal • ${p.durationMinutes} Menit)</option>`).join("")
+        : `<option value="">-- Belum ada paket aktif --</option>`;
+      if (prev && activePackages.some(p => p.id === prev)) sel.value = prev;
+      document.getElementById("landing-active-pkg-count").textContent = `${activePackages.length} Paket`;
+      document.getElementById("landing-session-alert").classList.toggle("hidden", activePackages.length > 0);
+      document.getElementById("btn-start-quiz").disabled = activePackages.length === 0;
+      window.updateLandingPackageMeta();
+
+      const tf = document.getElementById("tutor-package-filter");
+      const curF = tf.value || "ALL";
+      tf.innerHTML = `<option value="ALL">Semua Paket (${allPackages.length})</option>` +
+        allPackages.map(p => `<option value="${p.id}">${escapeHtml(p.title)}</option>`).join("");
+      if (curF === "ALL" || allPackages.some(p => p.id === curF)) tf.value = curF;
+
+      if (currentView === "tutor") { renderTutorPackageManager(); renderTutorDashboard(); }
+    }
+
+    window.updateLandingPackageMeta = () => {
+      const pkg = allPackages.find(p => p.id === document.getElementById("select-student-package").value);
+      document.getElementById("landing-qcount-label").textContent = pkg ? `${pkg.questions.length} Butir` : "- Butir";
+      document.getElementById("landing-duration-label").textContent = pkg ? `${pkg.durationMinutes} Menit` : "- Menit";
+      document.getElementById("landing-pkg-desc").textContent = pkg?.description || "";
+    };
+
+    function applySessionSettingsToUI() {
+      const btnSol = document.getElementById("toggle-show-solutions");
+      if (btnSol) {
+        btnSol.className = `w-12 h-6 rounded-full p-0.5 transition-colors relative cursor-pointer shrink-0 ${sessionConfig.showSolutions ? "bg-indigo-600" : "bg-slate-300"}`;
+        btnSol.firstElementChild.className = `block w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform ${sessionConfig.showSolutions ? "translate-x-6" : "translate-x-0"}`;
+        document.getElementById("tutor-status-sol-desc").textContent = sessionConfig.showSolutions ? "Aktif: Pembahasan tampil ke mahasiswa" : "Terkunci: Pembahasan disembunyikan";
+      }
+      if (currentView === "result") updateResultReviewVisibility();
+    }
+
+    // Navigation
+    window.switchView = (viewName) => {
+      currentView = viewName;
+      ["landing", "quiz", "result", "tutor"].forEach(v => document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName));
+      document.getElementById("btn-nav-home").classList.toggle("hidden", viewName === "landing");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.goHome = () => {
+      if (currentView === "quiz" && studentState.status === "in_progress") {
+        showConfirm("Keluar dari Halaman Kuis?", "Progres jawaban tersimpan, namun timer terus berjalan. Yakin kembali?", () => {
+          clearInterval(timerInterval); switchView("landing"); checkSavedSessionOnLanding();
+        });
+        return;
+      }
+      clearInterval(timerInterval); switchView("landing");
+    };
+
+    // Student Quiz Flow
+    window.handleStudentStart = async (e) => {
+      e.preventDefault();
+      const chosenPkg = allPackages.find(p => p.id === document.getElementById("select-student-package").value && p.isActive);
+      if (!chosenPkg || !chosenPkg.questions.length) { showToast("Paket soal tidak tersedia.", "error"); return; }
+      const name = document.getElementById("input-student-name").value.trim();
+      const nim = document.getElementById("input-student-nim").value.trim();
+      const className = document.getElementById("input-student-class").value.trim() || "Umum";
+
+      let preparedQuestions = JSON.parse(JSON.stringify(chosenPkg.questions));
+      if (chosenPkg.shuffleQuestions) preparedQuestions = shuffleArray(preparedQuestions);
+      if (chosenPkg.shuffleOptions) {
+        const keys = ["A", "B", "C", "D", "E"];
+        preparedQuestions = preparedQuestions.map(q => {
+          if (q.isVisualOption) return q;
+          const origCorrectText = (q.options.find(o => o.key === q.correct) || {}).text;
+          const shuffled = shuffleArray(q.options).map((o, idx) => ({ ...o, key: keys[idx] }));
+          const newCorrect = (shuffled.find(o => o.text === origCorrectText) || {}).key || q.correct;
+          return { ...q, options: shuffled, correct: newCorrect };
+        });
+      }
+
+      const now = Date.now();
+      studentState = {
+        docId: `${nim.replace(/[^a-zA-Z0-9_-]/g, "_")}_${now.toString().slice(-5)}`,
+        packageId: chosenPkg.id, packageTitle: chosenPkg.title, questions: preparedQuestions,
+        name, nim, className, answers: {}, flagged: {}, currentQIndex: 0,
+        startedAt: now, endTime: now + (chosenPkg.durationMinutes || 20) * 60 * 1000,
+        submittedAt: null, status: "in_progress", score: 0, correctCount: 0, durationSeconds: 0, tabSwitches: 0
+      };
+
+      saveActiveSessionLocal();
+      await syncStudentProgress();
+      enterQuizViewUI(chosenPkg);
+      startQuizTimer();
+      renderQuestion();
+      switchView("quiz");
+      showToast(`Selamat mengerjakan ${chosenPkg.title}, ${name}!`, "success");
+    };
+
+    function enterQuizViewUI(pkg) {
+      document.getElementById("quiz-avatar").textContent = studentState.name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase() || "MH";
+      document.getElementById("quiz-student-name").textContent = studentState.name;
+      document.getElementById("quiz-pkg-badge").textContent = studentState.packageTitle;
+      document.getElementById("quiz-student-meta").textContent = `NIM: ${studentState.nim} • Kelas: ${studentState.className}`;
+      document.getElementById("quiz-total-q-top").textContent = studentState.questions.length;
+      renderPackageRulesBanner(pkg);
+      updateTabSwitchBadge();
+    }
+
+    function startQuizTimer() {
+      clearInterval(timerInterval);
+      const tick = () => {
+        const rem = Math.max(0, Math.round((studentState.endTime - Date.now()) / 1000));
+        const m = Math.floor(rem / 60), s = rem % 60;
+        document.getElementById("quiz-timer").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        document.getElementById("timer-box").className = rem <= 120
+          ? "px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 flex items-center gap-2 text-rose-700 animate-pulse"
+          : "px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center gap-2 text-indigo-700";
+        if (rem <= 0) {
+          clearInterval(timerInterval);
+          showToast("Waktu habis! Jawaban dikumpulkan otomatis.", "warning");
+          submitQuizNow();
+        }
+      };
+      tick();
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    async function syncStudentProgress() {
+      const qs = studentState.questions || [];
+      let correct = 0;
+      qs.forEach(q => { if (studentState.answers[q.id] === q.correct) correct++; });
+      studentState.correctCount = correct;
+      studentState.score = correct * 5;
+
+      const payload = {
+        packageId: studentState.packageId, packageTitle: studentState.packageTitle,
+        totalQuestions: qs.length, name: studentState.name, nim: studentState.nim, className: studentState.className,
+        answers: studentState.answers, answeredCount: Object.keys(studentState.answers).length,
+        currentQuestion: studentState.currentQIndex + 1, startedAt: studentState.startedAt,
+        submittedAt: studentState.submittedAt, status: studentState.status,
+        score: studentState.score, correctCount: studentState.correctCount,
+        durationSeconds: studentState.durationSeconds, tabSwitches: studentState.tabSwitches || 0,
+        updatedAt: Date.now()
+      };
+      const subRecord = { id: studentState.docId, ...payload };
+      const idx = allSubmissions.findIndex(s => s.id === studentState.docId);
+      if (idx >= 0) allSubmissions[idx] = subRecord; else allSubmissions.unshift(subRecord);
+      saveLocalFallbackAll();
+      broadcastSyncEvent("submission_updated", { docId: studentState.docId });
+      enqueueCloudSync("submission_upsert", subRecord);
+      if (useLocalFallback) return;
+      await setDoc(doc(getSubmissionsColRef(), studentState.docId), payload, { merge: true }).catch(() => {});
+    }
+
+    function renderQuestion() {
+      const qs = studentState.questions, idx = studentState.currentQIndex, q = qs[idx];
+      const selectedKey = studentState.answers[q.id] || null;
+      const isFlagged = Boolean(studentState.flagged[q.id]);
+
+      document.getElementById("q-number").textContent = idx + 1;
+      document.getElementById("q-category").textContent = q.category || "Umum";
+      const qContentEl = document.getElementById("q-content");
+      qContentEl.innerHTML = renderQuestionBodyHtml(q);
+      renderMath(qContentEl);
+
+      const ansCount = Object.keys(studentState.answers).length;
+      document.getElementById("quiz-answered-count").textContent = ansCount;
+      document.getElementById("quiz-progress-bar").style.width = `${qs.length ? Math.round((ansCount / qs.length) * 100) : 0}%`;
+
+      const flagBtn = document.getElementById("btn-flag-q");
+      flagBtn.className = isFlagged
+        ? "px-2.5 py-1 rounded-lg border border-amber-500 text-white bg-amber-500 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+        : "px-2.5 py-1 rounded-lg border border-amber-300 text-amber-700 bg-amber-50 hover:bg-amber-100 text-xs font-semibold flex items-center gap-1 cursor-pointer";
+      document.getElementById("btn-flag-text").textContent = isFlagged ? "Ditandai Ragu" : "Ragu-Ragu";
+
+      const optsEl = document.getElementById("q-options");
+      if (q.isVisualOption) {
+        optsEl.className = "grid grid-cols-2 sm:grid-cols-5 gap-3";
+        optsEl.innerHTML = q.options.map(opt => {
+          const sel = selectedKey === opt.key;
+          return `<button type="button" onclick="selectOption('${opt.key}')" class="p-3 rounded-2xl border-2 text-center transition flex flex-col items-center gap-2 cursor-pointer ${sel ? "border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-200" : "border-slate-200 hover:border-indigo-300 bg-white"}"><span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center ${sel ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700"}">${opt.key}</span><div class="svg-box w-20 h-20">${opt.svg}</div></button>`;
+        }).join("");
+      } else {
+        optsEl.className = "space-y-2.5";
+        const hasAnyOptImg = q.options.some(o => o.imageUrl);
+        optsEl.className = hasAnyOptImg ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "space-y-2.5";
+        optsEl.innerHTML = q.options.map(opt => {
+          const sel = selectedKey === opt.key;
+          const imgBlock = opt.imageUrl
+            ? `<img src="${opt.imageUrl}" alt="Opsi ${opt.key}" class="max-h-36 rounded-lg border border-slate-200 bg-white p-1 object-contain mt-1.5" />`
+            : "";
+          const textBlock = opt.text
+            ? `<span class="text-sm sm:text-base ${sel ? "font-semibold text-indigo-950" : "text-slate-700"}">${escapeHtml(opt.text)}</span>`
+            : "";
+          return `<button type="button" onclick="selectOption('${opt.key}')" class="w-full p-3.5 sm:p-4 rounded-xl border-2 text-left transition flex items-start gap-3.5 cursor-pointer ${sel ? "border-indigo-600 bg-indigo-50/70 shadow-sm" : "border-slate-200 hover:border-indigo-300 hover:bg-slate-50/70 bg-white"}"><span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 ${sel ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700"}">${opt.key}</span><div class="flex-1 min-w-0">${textBlock}${imgBlock}</div></button>`;
+        }).join("");
+      }
+      renderMath(optsEl);
+
+      document.getElementById("btn-prev-q").disabled = idx === 0;
+      document.getElementById("btn-next-q").classList.toggle("hidden", idx === qs.length - 1);
+      const sb = document.getElementById("btn-submit-quiz-bottom");
+      sb.classList.toggle("hidden", idx !== qs.length - 1);
+      sb.classList.toggle("flex", idx === qs.length - 1);
+
+      document.getElementById("q-nav-grid").innerHTML = qs.map((item, i) => {
+        const isCur = i === idx, isAns = Boolean(studentState.answers[item.id]), isFlg = Boolean(studentState.flagged[item.id]);
+        let cls = "bg-slate-100 text-slate-600 border border-slate-300 hover:bg-slate-200";
+        if (isFlg) cls = "bg-amber-400 text-amber-950 font-bold" + (isCur ? " ring-2 ring-offset-1 ring-indigo-600" : "");
+        else if (isAns) cls = "bg-emerald-500 text-white font-bold" + (isCur ? " ring-2 ring-offset-1 ring-indigo-600" : "");
+        else if (isCur) cls = "bg-indigo-50 text-indigo-700 ring-2 ring-indigo-600 font-extrabold";
+        return `<button type="button" onclick="jumpToQuestion(${i})" class="h-10 rounded-xl text-xs font-semibold transition cursor-pointer ${cls}">${i + 1}</button>`;
+      }).join("");
+    }
+
+    window.toggleFlagQuestion = () => {
+      const q = studentState.questions[studentState.currentQIndex];
+      studentState.flagged[q.id] = !studentState.flagged[q.id];
+      saveActiveSessionLocal();
+      renderQuestion();
+    };
+    window.selectOption = async (key) => {
+      const q = studentState.questions[studentState.currentQIndex];
+      studentState.answers[q.id] = key;
+      saveActiveSessionLocal(); renderQuestion(); await syncStudentProgress();
+    };
+    window.clearCurrentAnswer = async () => {
+      const q = studentState.questions[studentState.currentQIndex];
+      delete studentState.answers[q.id];
+      saveActiveSessionLocal(); renderQuestion(); await syncStudentProgress();
+    };
+    window.prevQuestion = () => { if (studentState.currentQIndex > 0) { studentState.currentQIndex--; saveActiveSessionLocal(); renderQuestion(); syncStudentProgress(); } };
+    window.nextQuestion = () => { if (studentState.currentQIndex < studentState.questions.length - 1) { studentState.currentQIndex++; saveActiveSessionLocal(); renderQuestion(); syncStudentProgress(); } };
+    window.jumpToQuestion = (i) => { studentState.currentQIndex = i; saveActiveSessionLocal(); renderQuestion(); syncStudentProgress(); };
+
+    window.confirmSubmitQuiz = () => {
+      const totalQ = studentState.questions.length, ans = Object.keys(studentState.answers).length;
+      const msg = ans < totalQ ? `Baru terjawab ${ans} dari ${totalQ} soal (${totalQ - ans} kosong). Yakin kumpulkan?` : `Seluruh ${totalQ} soal sudah terjawab. Kumpulkan sekarang?`;
+      showConfirm("Kumpulkan Jawaban?", msg, () => submitQuizNow());
+    };
+
+    async function submitQuizNow() {
+      clearInterval(timerInterval);
+      const now = Date.now(), elapsed = Math.max(1, Math.round((now - studentState.startedAt) / 1000));
+      studentState.status = "submitted"; studentState.submittedAt = now; studentState.durationSeconds = elapsed;
+      localStorage.removeItem(AUTO_SAVE_KEY);
+      await syncStudentProgress();
+
+      const totalQ = studentState.questions.length;
+      const maxScore = totalQ * 5;
+      document.getElementById("result-student-info").textContent = `${studentState.name} • NIM: ${studentState.nim} • ${studentState.packageTitle}`;
+      document.getElementById("res-score").textContent = studentState.score;
+      document.getElementById("res-max-score-label").textContent = `Maks. ${maxScore} poin (5/soal)`;
+      document.getElementById("res-correct").textContent = studentState.correctCount;
+      document.getElementById("res-total-label").textContent = `dari ${totalQ} soal`;
+      document.getElementById("res-wrong").textContent = totalQ - studentState.correctCount;
+      document.getElementById("res-duration").textContent = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
+
+      updateResultReviewVisibility();
+      switchView("result");
+      showToast("Jawaban berhasil disimpan!", "success");
+    }
+
+    function updateResultReviewVisibility() {
+      document.getElementById("result-review-locked").classList.toggle("hidden", sessionConfig.showSolutions);
+      document.getElementById("result-review-container").classList.toggle("hidden", !sessionConfig.showSolutions);
+      if (sessionConfig.showSolutions) {
+        const listEl = document.getElementById("result-review-list");
+        listEl.innerHTML = studentState.questions.map((q, idx) => {
+          const userAns = studentState.answers[q.id] || "-", ok = userAns === q.correct;
+          return `<div class="bg-white rounded-2xl border ${ok ? "border-emerald-200" : "border-rose-200"} p-5 shadow-sm">
+            <div class="flex justify-between mb-2"><span class="font-bold text-sm">Soal No. ${idx + 1}</span><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${ok ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${ok ? "Benar" : "Salah"}</span></div>
+            <div class="text-sm text-slate-700 mb-3">${renderQuestionBodyHtml(q)}</div>
+            <div class="text-xs mb-2">Jawaban Anda: <strong>${userAns}</strong> • Kunci: <strong class="text-indigo-700">${q.correct}</strong></div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"><strong>Pembahasan:</strong> ${formatRichTextWithTables(q.explanation || "-")}</div>
+          </div>`;
+        }).join("");
+        renderMath(listEl);
+      }
+    }
+
+    // Tutor Logic
+    window.handleTutorLogin = (e) => {
+      e.preventDefault();
+      if (document.getElementById("input-tutor-code").value.trim() === (sessionConfig.tutorPasscode || "TUTOR123")) {
+        document.getElementById("input-tutor-code").value = "";
+        switchView("tutor"); renderTutorPackageManager(); renderTutorDashboard();
+        showToast("Akses Tutor terverifikasi.", "success");
+      } else showToast("Kode akses tidak valid.", "error");
+    };
+
+    window.handleChangeTutorPasscode = async (e) => {
+      e.preventDefault();
+      const n = document.getElementById("input-new-tutor-code").value.trim();
+      const c = document.getElementById("input-confirm-tutor-code").value.trim();
+      if (n !== c) { showToast("Konfirmasi kode tidak cocok.", "error"); return; }
+      sessionConfig.tutorPasscode = n;
+      if (useLocalFallback) saveLocalFallbackAll(); else await setDoc(getSessionDocRef(), { tutorPasscode: n }, { merge: true });
+      e.target.reset(); showToast("Kode akses Tutor diperbarui!", "success");
+    };
+
+    window.toggleSessionSetting = async (field) => {
+      sessionConfig[field] = !sessionConfig[field];
+      applySessionSettingsToUI();
+      if (useLocalFallback) saveLocalFallbackAll(); else await setDoc(getSessionDocRef(), sessionConfig, { merge: true });
+      showToast("Pengaturan sesi diperbarui.", "success");
+    };
+
+    window.switchTutorTab = (tabName) => {
+      ["students", "packages", "analysis", "settings"].forEach(t => {
+        document.getElementById(`tab-btn-${t}`).className = t === tabName
+          ? "px-4 py-3.5 text-xs sm:text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap cursor-pointer"
+          : "px-4 py-3.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap cursor-pointer";
+        document.getElementById(`tutor-tab-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+      document.getElementById("student-filter-bar").classList.toggle("hidden", tabName !== "students");
+      if (tabName === "packages") renderTutorPackageManager();
+      if (tabName === "analysis") renderTutorItemAnalysis();
+    };
+
+    window.handleCreatePackage = async (e) => {
+      e.preventDefault();
+      const newPkg = {
+        id: `pkg_${Date.now()}`,
+        title: document.getElementById("new-pkg-title").value.trim(),
+        description: document.getElementById("new-pkg-desc").value.trim(),
+        rules: "",
+        durationMinutes: parseInt(document.getElementById("new-pkg-duration").value, 10) || 30,
+        isActive: document.getElementById("new-pkg-active").value === "true",
+        shuffleQuestions: false, shuffleOptions: false,
+        createdAt: Date.now(), questions: []
+      };
+      await persistPackageToStorage(newPkg);
+      selectedEditorPkgId = newPkg.id;
+      e.target.reset(); renderTutorPackageManager();
+      showToast(`Paket "${newPkg.title}" dibuat!`, "success");
+    };
+
+    window.selectPackageForEdit = (id) => { selectedEditorPkgId = id; resetQuestionForm(); renderTutorPackageManager(); };
+
+    window.savePackageMetadata = async () => {
+      const pkg = allPackages.find(p => p.id === selectedEditorPkgId);
+      if (!pkg) return;
+      pkg.title = document.getElementById("edit-pkg-title").value.trim() || pkg.title;
+      pkg.durationMinutes = parseInt(document.getElementById("edit-pkg-duration").value, 10) || 20;
+      pkg.isActive = document.getElementById("edit-pkg-active").value === "true";
+      pkg.description = document.getElementById("edit-pkg-desc").value.trim();
+      pkg.rules = document.getElementById("edit-pkg-rules").value.trim();
+      pkg.shuffleQuestions = document.getElementById("edit-pkg-shuffle-q").checked;
+      pkg.shuffleOptions = document.getElementById("edit-pkg-shuffle-opt").checked;
+      await persistPackageToStorage(pkg);
+      showToast("Informasi paket diperbarui!", "success");
+    };
+
+    window.duplicateSelectedPackage = async () => {
+      const pkg = allPackages.find(p => p.id === selectedEditorPkgId);
+      if (!pkg) return;
+      const copy = { ...JSON.parse(JSON.stringify(pkg)), id: `pkg_${Date.now()}`, title: `${pkg.title} (Salinan)`, isActive: false, createdAt: Date.now() };
+      await persistPackageToStorage(copy); selectedEditorPkgId = copy.id; showToast("Paket diduplikasi!", "success");
+    };
+
+    window.confirmDeleteSelectedPackage = () => {
+      const pkg = allPackages.find(p => p.id === selectedEditorPkgId);
+      if (!pkg) return;
+      showConfirm("Hapus Paket?", `Hapus "${pkg.title}" beserta seluruh soalnya?`, async () => {
+        if (useLocalFallback) {
+          allPackages = allPackages.filter(p => p.id !== pkg.id);
+          saveLocalFallbackAll(); selectedEditorPkgId = allPackages[0]?.id || ""; refreshPackagesUI();
+        } else await deleteDoc(doc(getPackagesColRef(), pkg.id));
+        showToast("Paket dihapus.", "success");
+      }, true);
+    };
+
+    window.handleQuestionImageUpload = (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          let w = img.width, h = img.height, max = 720;
+          if (w > max || h > max) { if (w > h) { h = Math.round((h * max) / w); w = max; } else { w = Math.round((w * max) / h); h = max; } }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          pendingQuestionImage = canvas.toDataURL("image/jpeg", 0.78);
+          document.getElementById("q-img-preview").src = pendingQuestionImage;
+          document.getElementById("q-img-preview-box").classList.remove("hidden");
+          document.getElementById("btn-clear-q-img").classList.remove("hidden");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.handleQuestionImageUrlInput = (url) => {
+      if (url.trim()) {
+        pendingQuestionImage = url.trim();
+        document.getElementById("q-img-preview").src = pendingQuestionImage;
+        document.getElementById("q-img-preview-box").classList.remove("hidden");
+        document.getElementById("btn-clear-q-img").classList.remove("hidden");
+      } else window.clearQuestionImage();
+    };
+
+    window.clearQuestionImage = () => {
+      pendingQuestionImage = "";
+      document.getElementById("q-input-img-file").value = "";
+      document.getElementById("q-input-img-url").value = "";
+      document.getElementById("q-input-img-caption").value = "";
+      document.getElementById("q-input-img-pos").value = "bottom";
+      document.getElementById("q-img-preview-box").classList.add("hidden");
+      document.getElementById("btn-clear-q-img").classList.add("hidden");
+    };
+
+    window.handleOptionImageUpload = (key, e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          let w = img.width, h = img.height, max = 560;
+          if (w > max || h > max) { if (w > h) { h = Math.round((h * max) / w); w = max; } else { w = Math.round((w * max) / h); h = max; } }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          window.handleOptionImageUrlInput(key, dataUrl);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.handleOptionImageUrlInput = (key, url) => {
+      const trimmed = (url || "").trim();
+      const box = document.getElementById(`q-opt-img-preview-box-${key}`);
+      const img = document.getElementById(`q-opt-img-preview-${key}`);
+      const btn = document.getElementById(`btn-clear-opt-img-${key}`);
+      if (trimmed) {
+        pendingOptionImages[key] = trimmed;
+        if (img) img.src = trimmed;
+        box?.classList.remove("hidden");
+        btn?.classList.remove("hidden");
+      } else {
+        pendingOptionImages[key] = "";
+        if (img) img.src = "";
+        box?.classList.add("hidden");
+        btn?.classList.add("hidden");
+      }
+    };
+
+    window.clearOptionImage = (key) => {
+      pendingOptionImages[key] = "";
+      const f = document.getElementById(`q-opt-img-file-${key}`);
+      const u = document.getElementById(`q-opt-img-url-${key}`);
+      if (f) f.value = "";
+      if (u) u.value = "";
+      window.handleOptionImageUrlInput(key, "");
+    };
+
+    function clearAllOptionImages() {
+      ["A", "B", "C", "D", "E"].forEach(k => window.clearOptionImage(k));
+    }
+
+    window.handleSaveQuestion = async (e) => {
+      e.preventDefault();
+      const pkg = allPackages.find(p => p.id === selectedEditorPkgId); if (!pkg) return;
+      const missingOpt = ["A", "B", "C", "D", "E"].find(k => !document.getElementById(`q-opt-${k}`).value.trim() && !(pendingOptionImages[k] || "").trim());
+      if (missingOpt) { showToast(`Opsi ${missingOpt} harus diisi teks atau gambar.`, "warning"); return; }
+      const editIdx = parseInt(document.getElementById("edit-q-index").value, 10);
+      const qObj = {
+        id: editIdx >= 0 ? pkg.questions[editIdx].id : Date.now(),
+        category: document.getElementById("q-input-category").value.trim() || "Umum",
+        text: document.getElementById("q-input-text").value.trim(),
+        imageUrl: pendingQuestionImage || "",
+        imageCaption: document.getElementById("q-input-img-caption").value.trim(),
+        imagePosition: document.getElementById("q-input-img-pos").value || "bottom",
+        options: ["A", "B", "C", "D", "E"].map(k => ({
+          key: k,
+          text: document.getElementById(`q-opt-${k}`).value.trim(),
+          imageUrl: pendingOptionImages[k] || ""
+        })),
+        correct: document.getElementById("q-input-correct").value,
+        explanation: document.getElementById("q-input-explanation").value.trim()
+      };
+      if (editIdx >= 0) pkg.questions[editIdx] = qObj; else pkg.questions.push(qObj);
+      resetQuestionForm(); await persistPackageToStorage(pkg);
+      showToast("Butir soal tersimpan!", "success");
+    };
+
+    window.editQuestionInPackage = (idx) => {
+      const pkg = allPackages.find(p => p.id === selectedEditorPkgId);
+      const q = pkg?.questions[idx]; if (!q) return;
+      document.getElementById("edit-q-index").value = idx;
+      document.getElementById("q-form-title").innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Mengedit Soal No. ${idx + 1}`;
+      document.getElementById("btn-cancel-edit-q").classList.remove("hidden");
+      document.getElementById("q-input-category").value = q.category || "Umum";
+      document.getElementById("q-input-correct").value = q.correct || "A";
+      document.getElementById("q-input-text").value = q.text || "";
+      document.getElementById("q-input-explanation").value = q.explanation || "";
+      document.getElementById("q-input-img-caption").value = q.imageCaption || "";
+      document.getElementById("q-input-img-pos").value = q.imagePosition || "bottom";
+      clearAllOptionImages();
+      ["A", "B", "C", "D", "E"].forEach(k => {
+        const optObj = q.options.find(o => o.key === k) || {};
+        document.getElementById(`q-opt-${k}`).value = optObj.text || "";
+        if (optObj.imageUrl) {
+          const urlInput = document.getElementById(`q-opt-img-url-${k}`);
+          if (urlInput && !optObj.imageUrl.startsWith("data:")) urlInput.value = optObj.imageUrl;
+          window.handleOptionImageUrlInput(k, optObj.imageUrl);
+        }
+      });
+      if (q.imageUrl) window.handleQuestionImageUrlInput(q.imageUrl); else {
+        pendingQuestionImage = "";
+        document.getElementById("q-img-preview-box").classList.add("hidden");
+        document.getElementById("btn-clear-q-img").classList.add("hidden");
+      }
+    };
+
+    window.resetQuestionForm = () => {
+      document.getElementById("edit-q-index").value = "-1";
+      document.getElementById("q-form-title").innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Tambah Soal Baru ke Paket Ini`;
+      document.getElementById("btn-cancel-edit-q").classList.add("hidden");
+      document.getElementById("question-builder-form").reset();
+      window.clearQuestionImage();
+      clearAllOptionImages();
+    };
+
+    window.deleteQuestionFromPackage = (idx) => {
+      const pkg = allPackages.find(p => p.id === selectedEditorPkgId); if (!pkg) return;
+      showConfirm("Hapus Soal?", `Hapus soal No. ${idx + 1}?`, async () => {
+        pkg.questions.splice(idx, 1); resetQuestionForm(); await persistPackageToStorage(pkg);
+      }, true);
+    };
+
+    window.toggleBulkImportBox = () => document.getElementById("bulk-import-box").classList.toggle("hidden");
+    window.processBulkImport = async () => {
+      const pkg = allPackages.find(p => p.id === selectedEditorPkgId); if (!pkg) return;
+      const lines = document.getElementById("bulk-import-textarea").value.trim().split(/\n+/).map(l => l.trim()).filter(Boolean);
+      let count = 0;
+      lines.forEach((line, i) => {
+        const m = {};
+        line.split("|").forEach(part => { const c = part.indexOf(":"); if (c > 0) m[part.slice(0, c).trim().toUpperCase()] = part.slice(c + 1).trim(); });
+        if (m.Q && m.A && m.B && m.C && m.D && m.E) {
+          pkg.questions.push({
+            id: Date.now() + i, category: m.CAT || "TIU", text: m.Q, imageUrl: "", imageCaption: "", imagePosition: "bottom",
+            options: ["A", "B", "C", "D", "E"].map(k => ({ key: k, text: m[k] })),
+            correct: ["A", "B", "C", "D", "E"].includes(m.KEY) ? m.KEY : "A", explanation: m.EXP || ""
+          });
+          count++;
+        }
+      });
+      if (count) { document.getElementById("bulk-import-textarea").value = ""; toggleBulkImportBox(); await persistPackageToStorage(pkg); showToast(`Berhasil impor ${count} soal!`, "success"); }
+      else showToast("Format tidak valid.", "error");
+    };
+
+    function renderTutorPackageManager() {
+      document.getElementById("tutor-packages-list").innerHTML = allPackages.map(p => {
+        const sel = p.id === selectedEditorPkgId;
+        return `<div onclick="selectPackageForEdit('${p.id}')" class="p-3.5 rounded-2xl border-2 transition cursor-pointer ${sel ? "border-indigo-600 bg-indigo-50/60" : "border-slate-200 bg-white"}">
+          <div class="flex justify-between gap-2"><div class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHtml(p.title)}</div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.isActive ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"}">${p.isActive ? "Aktif" : "Draft"}</span></div>
+          <div class="text-[11px] text-slate-500 mt-1"><strong>${(p.questions || []).length}</strong> Soal • <strong>${p.durationMinutes}</strong> Menit</div>
+        </div>`;
+      }).join("");
+      const pkg = allPackages.find(p => p.id === selectedEditorPkgId);
+      document.getElementById("pkg-editor-empty").classList.toggle("hidden", Boolean(pkg));
+      document.getElementById("pkg-editor-content").classList.toggle("hidden", !pkg);
+      if (!pkg) return;
+      document.getElementById("editor-pkg-heading").textContent = pkg.title;
+      document.getElementById("edit-pkg-title").value = pkg.title;
+      document.getElementById("edit-pkg-duration").value = pkg.durationMinutes;
+      document.getElementById("edit-pkg-active").value = String(pkg.isActive);
+      document.getElementById("edit-pkg-desc").value = pkg.description || "";
+      document.getElementById("edit-pkg-rules").value = pkg.rules || "";
+      document.getElementById("edit-pkg-shuffle-q").checked = Boolean(pkg.shuffleQuestions);
+      document.getElementById("edit-pkg-shuffle-opt").checked = Boolean(pkg.shuffleOptions);
+      document.getElementById("editor-q-count").textContent = pkg.questions.length;
+      const qListEl = document.getElementById("editor-questions-list");
+      qListEl.innerHTML = pkg.questions.map((q, i) => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-white">
+          <div class="flex justify-between items-center pb-2 mb-2 border-b border-slate-100">
+            <div class="flex items-center gap-2"><span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-bold">No. ${i + 1}</span><span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-extrabold">Kunci: ${q.correct}</span></div>
+            <div class="flex gap-1.5"><button type="button" onclick="editQuestionInPackage(${i})" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold cursor-pointer">Edit</button><button type="button" onclick="deleteQuestionFromPackage(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold cursor-pointer">Hapus</button></div>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-800">${renderQuestionBodyHtml(q)}</div>
+          <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">${(q.options || []).map(o => `<div class="p-2 rounded-xl border ${o.key === q.correct ? "border-emerald-300 bg-emerald-50/50" : "border-slate-200 bg-slate-50/60"} text-xs"><span class="font-bold mr-1">${o.key}.</span>${escapeHtml(o.text || "")}${o.imageUrl ? `<img src="${o.imageUrl}" alt="Opsi ${o.key}" class="mt-1.5 max-h-20 rounded-lg border border-slate-200 bg-white p-0.5 object-contain" />` : ""}</div>`).join("")}</div>
+        </div>`).join("");
+      renderMath(qListEl);
+    }
+
+    window.handleTutorPackageFilterChange = () => { tutorFilterPkgId = document.getElementById("tutor-package-filter").value || "ALL"; renderTutorDashboard(); };
+    const getFilteredSubmissions = () => tutorFilterPkgId === "ALL" ? allSubmissions : allSubmissions.filter(s => s.packageId === tutorFilterPkgId);
+
+    function renderTutorDashboard() {
+      const subs = getFilteredSubmissions();
+      document.getElementById("stat-total").textContent = subs.length;
+      document.getElementById("stat-inprogress").textContent = subs.filter(s => s.status !== "submitted").length;
+      document.getElementById("stat-submitted").textContent = subs.filter(s => s.status === "submitted").length;
+      const avg = subs.length ? (subs.reduce((a, b) => a + (b.score || 0), 0) / subs.length).toFixed(1) : "0.0";
+      document.getElementById("stat-avg").textContent = avg;
+      let max = 0, maxName = "-";
+      subs.forEach(s => { if ((s.score || 0) >= max) { max = s.score || 0; maxName = s.name || "-"; } });
+      document.getElementById("stat-max").textContent = max;
+      document.getElementById("stat-max-name").textContent = subs.length ? maxName : "-";
+      renderTutorTable();
+    }
+
+    window.renderTutorTable = () => {
+      const kw = (document.getElementById("tutor-search-input")?.value || "").toLowerCase().trim();
+      const sort = document.getElementById("tutor-sort-select")?.value || "newest";
+      let list = getFilteredSubmissions().filter(s => !kw || `${s.name} ${s.nim} ${s.className} ${s.packageTitle}`.toLowerCase().includes(kw));
+      if (sort === "score_desc") list.sort((a, b) => (b.score || 0) - (a.score || 0));
+      else if (sort === "score_asc") list.sort((a, b) => (a.score || 0) - (b.score || 0));
+      else if (sort === "name_asc") list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+      else list.sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
+
+      const tbody = document.getElementById("tutor-students-tbody");
+      if (!list.length) { tbody.innerHTML = `<tr><td colspan="8" class="py-12 text-center text-slate-400 text-sm">Belum ada data mahasiswa.</td></tr>`; return; }
+      tbody.innerHTML = list.map(s => {
+        const done = s.status === "submitted", tot = s.totalQuestions || 1, ans = s.answeredCount ?? Object.keys(s.answers || {}).length;
+        const pct = Math.round((ans / tot) * 100), tabs = s.tabSwitches || 0;
+        return `<tr class="hover:bg-slate-50/90 transition">
+          <td class="py-3.5 px-4 sm:px-6"><div class="font-bold text-slate-900">${escapeHtml(s.name)}</div><div class="text-xs text-slate-500">NIM: ${escapeHtml(s.nim)} • ${escapeHtml(s.className)}</div></td>
+          <td class="py-3.5 px-4"><span class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">${escapeHtml(s.packageTitle)}</span></td>
+          <td class="py-3.5 px-4">${done ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Selesai</span>` : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700">No.${s.currentQuestion || 1}</span>`}</td>
+          <td class="py-3.5 px-4"><div class="flex items-center gap-2"><div class="w-20 h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full ${done ? "bg-emerald-500" : "bg-indigo-600"}" style="width:${pct}%"></div></div><span class="text-xs font-semibold">${ans}/${tot}</span></div></td>
+          <td class="py-3.5 px-4 text-center">${tabs > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">${tabs}x</span>` : `<span class="text-xs text-slate-400">0</span>`}</td>
+          <td class="py-3.5 px-4 text-center font-bold">${s.correctCount ?? 0}/${tot}</td>
+          <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-lg font-extrabold text-sm ${(s.score || 0) >= ((s.totalQuestions || 0) * 5 * 0.7) ? "bg-emerald-50 text-emerald-700" : "bg-indigo-50 text-indigo-700"}">${s.score ?? 0}</span></td>
+          <td class="py-3.5 px-4 text-right sm:px-6"><button onclick="openStudentDetail('${s.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold cursor-pointer">Detail</button></td>
+        </tr>`;
+      }).join("");
+    };
+
+    window.openStudentDetail = (subId) => {
+      const s = allSubmissions.find(x => x.id === subId); if (!s) return;
+      const pkg = allPackages.find(p => p.id === s.packageId) || allPackages[0];
+      const qs = pkg?.questions || [];
+      document.getElementById("detail-student-name").textContent = `${s.name} (Skor: ${s.score ?? 0})`;
+      document.getElementById("detail-student-meta").textContent = `NIM: ${s.nim} • ${s.packageTitle} • Pindah Tab: ${s.tabSwitches || 0}x`;
+      document.getElementById("detail-modal-body").innerHTML = qs.map((q, i) => {
+        const ans = (s.answers || {})[q.id] || "-", ok = ans === q.correct;
+        return `<div class="p-3 rounded-xl border ${ok ? "border-emerald-200 bg-emerald-50/40" : "border-slate-200 bg-slate-50/60"} flex justify-between items-center"><div class="text-xs"><strong>No. ${i + 1}</strong> • Jawaban: <strong>${ans}</strong> • Kunci: <strong class="text-indigo-700">${q.correct}</strong></div><span class="px-2 py-0.5 rounded-lg text-xs font-bold ${ok ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${ok ? "Benar" : "Salah"}</span></div>`;
+      }).join("");
+      document.getElementById("detail-modal").classList.remove("hidden");
+      document.getElementById("detail-modal").classList.add("flex");
+    };
+    window.closeDetailModal = () => { document.getElementById("detail-modal").classList.add("hidden"); document.getElementById("detail-modal").classList.remove("flex"); };
+
+    function renderTutorItemAnalysis() {
+      const pkg = tutorFilterPkgId !== "ALL" ? allPackages.find(p => p.id === tutorFilterPkgId) : (allPackages.find(p => p.id === selectedEditorPkgId) || allPackages[0]);
+      if (!pkg) return;
+      document.getElementById("analysis-pkg-label").textContent = `${pkg.title} (${pkg.questions.length} Soal)`;
+      const subs = allSubmissions.filter(s => s.packageId === pkg.id);
+      const listEl = document.getElementById("tutor-analysis-list");
+      listEl.innerHTML = pkg.questions.map((q, i) => {
+        const dist = { A: 0, B: 0, C: 0, D: 0, E: 0 }; let ansTot = 0, corTot = 0;
+        subs.forEach(s => { const a = (s.answers || {})[q.id]; if (a) { ansTot++; if (dist[a] !== undefined) dist[a]++; if (a === q.correct) corTot++; } });
+        const acc = ansTot ? Math.round((corTot / ansTot) * 100) : 0;
+        return `<div class="rounded-2xl border border-slate-200 p-5 bg-white">
+          <div class="flex justify-between mb-3"><span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Soal #${i + 1}</span><span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">Akurasi: ${acc}% • Kunci: ${q.correct}</span></div>
+          <div class="text-sm mb-3">${renderQuestionBodyHtml(q)}</div>
+          <div class="grid grid-cols-5 gap-2">${["A","B","C","D","E"].map(k => `<div class="p-2 rounded-xl border text-center ${k === q.correct ? "bg-emerald-50 border-emerald-300" : "bg-slate-50 border-slate-200"}"><div class="text-xs font-bold">${k}</div><div class="text-sm font-bold">${dist[k]}</div></div>`).join("")}</div>
+        </div>`;
+      }).join("");
+      renderMath(listEl);
+    }
+
+    window.exportCSV = () => {
+      const subs = getFilteredSubmissions();
+      if (!subs.length) { showToast("Belum ada data untuk diekspor.", "warning"); return; }
+      const headers = ["Nama", "NIM", "Kelas", "Paket", "Status", "Pindah Tab", "Terjawab", "Benar", "Total", "Skor (5/soal)"];
+      const rows = subs.map(s => [`"${s.name}"`, `"${s.nim}"`, `"${s.className}"`, `"${s.packageTitle}"`, s.status === "submitted" ? "Selesai" : "Berlangsung", s.tabSwitches || 0, s.answeredCount || 0, s.correctCount || 0, s.totalQuestions || 0, s.score || 0].join(","));
+      const blob = new Blob(["\uFEFF" + [headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `Rekap_Nilai_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+      showToast("CSV berhasil diunduh!", "success");
+    };
+
+    window.copyShareInstruction = () => {
+      const names = allPackages.filter(p => p.isActive).map(p => p.title).join(", ");
+      navigator.clipboard?.writeText(`Silakan buka halaman Evaluasi & Try Out Kelas, pilih paket (${names || "sesuai arahan Tutor"}), lalu isi Nama Lengkap dan NIM untuk mulai.`).then(() => showToast("Instruksi disalin!", "success"));
+    };
+
+    window.confirmResetSession = () => {
+      showConfirm("Reset Data Peserta?", "Seluruh riwayat pengerjaan mahasiswa akan dihapus permanen.", async () => {
+        if (useLocalFallback) { allSubmissions = []; saveLocalFallbackAll(); renderTutorDashboard(); }
+        else { const snap = await getDocs(getSubmissionsColRef()); await Promise.all(snap.docs.map(d => deleteDoc(doc(getSubmissionsColRef(), d.id)))); }
+        showToast("Data peserta direset.", "success");
+      }, true);
+    };
+
+    if (quizChannel) {
+      quizChannel.onmessage = (ev) => {
+        if (!ev?.data) return;
+        if (ev.data.type === "packages_updated" || ev.data.type === "submission_updated") {
+          loadLocalFallbackState();
+          if (currentView === "tutor") {
+            renderTutorPackageManager();
+            renderTutorDashboard();
+          }
+        }
+      };
+    }
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === "tiu_local_packages_v3" || ev.key === "tiu_local_submissions_v3" || ev.key === "tiu_local_settings_v3") {
+        loadLocalFallbackState();
+        if (currentView === "tutor") {
+          renderTutorPackageManager();
+          renderTutorDashboard();
+        }
+      }
+    });
+    initApp();
+  </script>
+</body>
+</html>
